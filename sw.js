@@ -1,7 +1,7 @@
-const CACHE='nubivanta-fit-private-v2-20261203';
+const CACHE='nubivanta-fit-private-v3-20261203';
 const scope=new URL(self.registration.scope);
 const clips='sentadilla prensa bisagra puente zancada gemelos flexion press remo w dominada curl plancha deadbug birddog equilibrio tobillo cadera torax'.split(' ');
-const files=['./index.html','./planner.js','./upgrade.js','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png',...clips.map(v=>'./videos/'+v+'.mp4')];
+const files=['./index.html','./planner.js','./upgrade.js','./voice.js','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png',...clips.map(v=>'./videos/'+v+'.mp4')];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(files)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE&&k.startsWith('nubivanta-fit-private-')).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
