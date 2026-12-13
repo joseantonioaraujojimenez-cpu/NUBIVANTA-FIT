@@ -127,6 +127,7 @@ function available(p,id){
  if(!req)return true;
  if(req==='gimnasio')return location(p)==='gimnasio'&&!/sin maquinas/.test(eq);
  if(req==='mancuernas')return /mancuerna/.test(eq)||(location(p)==='gimnasio'&&!/sin mancuernas/.test(eq));
+ if(req==='barra')return /barra|discos/.test(eq)||(location(p)==='gimnasio'&&!/sin barra/.test(eq));
  if(req==='gomas')return /goma|banda/.test(eq);
  return new RegExp(req).test(eq)||(location(p)==='gimnasio'&&!eq);
 }
