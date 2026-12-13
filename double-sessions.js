@@ -62,7 +62,7 @@ function fitBalanceCard(date,full=false){
  (remaining!==null?'<div class="info"><b>'+(remaining>=0?'Te faltan ':'Superas el objetivo por ')+fmt(Math.abs(remaining))+' kcal</b> frente al objetivo de ingesta ajustado.</div>':'')+
  (!x.mealCount?'<p class="muted small">Registra tus comidas para calcular un balance; con 0 comidas no se muestra un déficit ficticio.</p>':'')+
  (x.spend!==null?'<p class="small">Gasto total diario orientativo: <b>'+fmt(x.spend)+' kcal</b>. Balance energético estimado: <b>'+(x.estimatedEnergyBalance>=0?'+':'')+fmt(x.estimatedEnergyBalance)+' kcal</b> (ingesta registrada − gasto estimado; incompleto si faltan comidas).</p>':'')+
- (extraMacros&&remaining>0?'<p class="small">Para cubrir parte de la actividad adicional puedes añadir una ración de hidratos de carbono (aprox. '+extraMacros+' g), junto con tu alimentación habitual y suficiente proteína. No es obligatorio compensar todas las calorías.</p>':'')+
+ (extraMacros&&remaining>0?'<p class="small"><b>Alimentación adaptada:</b> ese esfuerzo adicional permite aproximadamente '+fmt(x.foodAdjustment)+' kcal más respecto a tu objetivo habitual. Puedes añadir, según el caso, una fruta con yogur alto en proteína, avena con leche o una ración extra de arroz, pasta o patata. Prioriza carbohidratos para reponer energía y mantén tu objetivo habitual de proteína. El aumento es orientativo, no tienes que comer forzosamente esas calorías.</p>':'')+
  (full?'<b>Entrenos realizados</b>'+fitActivityRows(date):'')+
  '<p class="muted small">Estimaciones aproximadas. El objetivo base ya incluye actividad habitual; el ajuste adicional es conservador. El balance no equivale a pérdida o ganancia real de grasa. Si faltan comidas registradas, el balance será incompleto.</p></div>';
 }
