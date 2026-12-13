@@ -48,8 +48,8 @@ planSession=function(date,type,minutes,place){
 function fitEditExerciseList(wid){
  const w=own(state.plans).find(x=>x.id===wid);if(!w||w.completed){toast('Esta sesión está finalizada');return}
  const groupOptions=Object.entries(FIT_MUSCLES).flatMap(([,a])=>a).map(([v,n])=>'<option value="'+v+'">'+esc(n)+'</option>').join('');
- const rows=(w.exercises||[]).map((e,i)=>'<div class="between" style="padding:8px 0;border-bottom:1px solid #e5eeee"><div><b>'+esc(e.name)+'</b><div class="muted small">'+e.sets+' series × '+e.reps+' · '+((e.actual||[]).length?'Con series registradas':'Sin empezar')+'</div></div><div class="actions"><button type="button" class="btn ghost tiny" aria-label="Subir ejercicio" onclick="fitMoveExercise(\''+wid+'\',\''+e.id+'\',-1)" '+(i===0?'disabled':'')+'>↑ Subir</button><button type="button" class="btn ghost tiny" aria-label="Bajar ejercicio" onclick="fitMoveExercise(\''+wid+'\',\''+e.id+'\',1)" '+(i===w.exercises.length-1?'disabled':'')+'>↓ Bajar</button><button type="button" class="btn secondary tiny" onclick="fitReplaceExerciseMenu(\''+wid+'\',\''+e.id+'\')">Alternativas</button><button type="button" class="btn ghost tiny" onclick="fitRemoveExercise(\''+wid+'\',\''+e.id+'\')">Quitar</button></div></div>').join('');
- modal('Ejercicios · '+esc(w.title),'<p class="muted small">Puedes elegir más ejercicios, cambiar uno por otro del mismo grupo o eliminar los que no hayas empezado. Se conservan las series registradas.</p><div class="actions"><button type="button" class="btn secondary" onclick="fitSortExercises(\''+wid+'\')">Orden recomendado</button><button type="button" class="btn ghost" onclick="fitCleanDuplicateExercises(\''+wid+'\')">Quitar repetidos</button></div><div class="card">'+rows+'</div><label>Grupo muscular del nuevo ejercicio</label><select id="fitAddGroup" onchange="fitShowExerciseChoices(\''+wid+'\')">'+groupOptions+'</select><label>Ejercicio disponible</label><select id="fitAddChoice"></select><div class="formgrid"><div><label>Series</label><input id="fitAddSets" type="number" min="1" max="8" value="3"></div><div><label>Repeticiones</label><input id="fitAddReps" type="number" min="1" max="100" value="10"></div></div><div class="actions"><button type="button" class="btn" onclick="fitAddExercise(\''+wid+'\')">+ Añadir ejercicio</button><button type="button" class="btn secondary" onclick="openWorkout(\''+wid+'\')">Volver a entrenar</button></div>');
+ const rows=(w.exercises||[]).map((e,i)=>'<div class="between" style="padding:8px 0;border-bottom:1px solid #e5eeee"><div><b>'+esc(e.name)+'</b><div class="muted small">'+e.sets+' series × '+e.reps+' · '+((e.actual||[]).length?'Con series registradas':'Sin empezar')+'</div></div><div class="actions"><button type="button" class="btn ghost tiny" onclick="fitChangeSets(\''+wid+'\',\''+e.id+'\',-1)" '+(e.sets<=1?'disabled':'')+'>− Serie</button><button type="button" class="btn secondary tiny" onclick="fitChangeSets(\''+wid+'\',\''+e.id+'\',1)" '+(e.sets>=5?'disabled':'')+'>+ Serie</button><button type="button" class="btn ghost tiny" aria-label="Subir ejercicio" onclick="fitMoveExercise(\''+wid+'\',\''+e.id+'\',-1)" '+(i===0?'disabled':'')+'>↑ Subir</button><button type="button" class="btn ghost tiny" aria-label="Bajar ejercicio" onclick="fitMoveExercise(\''+wid+'\',\''+e.id+'\',1)" '+(i===w.exercises.length-1?'disabled':'')+'>↓ Bajar</button><button type="button" class="btn secondary tiny" onclick="fitReplaceExerciseMenu(\''+wid+'\',\''+e.id+'\')">Alternativas</button><button type="button" class="btn ghost tiny" onclick="fitRemoveExercise(\''+wid+'\',\''+e.id+'\')">Quitar</button></div></div>').join('');
+ modal('Ejercicios · '+esc(w.title),'<p class="muted small">Puedes añadir o cambiar ejercicios, moverlos y ajustar las series. Si quitas uno sin empezar, se reparten sus series entre los restantes (máximo 5 por ejercicio), sin modificar series ya registradas.</p><div class="actions"><button type="button" class="btn secondary" onclick="fitSortExercises(\''+wid+'\')">Orden recomendado</button><button type="button" class="btn ghost" onclick="fitCleanDuplicateExercises(\''+wid+'\')">Quitar repetidos</button></div><div class="card">'+rows+'</div><label>Grupo muscular del nuevo ejercicio</label><select id="fitAddGroup" onchange="fitShowExerciseChoices(\''+wid+'\')">'+groupOptions+'</select><label>Ejercicio disponible</label><select id="fitAddChoice"></select><div class="formgrid"><div><label>Series</label><input id="fitAddSets" type="number" min="1" max="8" value="3"></div><div><label>Repeticiones</label><input id="fitAddReps" type="number" min="1" max="100" value="10"></div></div><div class="actions"><button type="button" class="btn" onclick="fitAddExercise(\''+wid+'\')">+ Añadir ejercicio</button><button type="button" class="btn secondary" onclick="openWorkout(\''+wid+'\')">Volver a entrenar</button></div>');
  fitShowExerciseChoices(wid);
 }
 function fitShowExerciseChoices(wid){
@@ -75,9 +75,10 @@ function fitRemoveExercise(wid,eid){
  const w=own(state.plans).find(x=>x.id===wid),index=w?.exercises.findIndex(e=>e.id===eid);
  if(index<0||w.completed)return;
  if((w.exercises[index].actual||[]).length){toast('No puedes borrar un ejercicio con series registradas');return}
- const [old]=w.exercises.splice(index,1);
- if(save()){fitEditExerciseList(wid);toast('Ejercicio quitado')}
- else w.exercises.splice(index,0,old);
+ const previous=w.exercises.map(e=>({...e})),[old]=w.exercises.splice(index,1);
+ const added=fitRedistributeRemovedSets(w,old);
+ if(save()){fitEditExerciseList(wid);toast(added?'Ejercicio quitado: '+added+' series repartidas entre los restantes':'Ejercicio quitado; sin aumentar series registradas')}
+ else w.exercises=previous;
 }
 function fitReplaceExerciseMenu(wid,eid){
  const w=own(state.plans).find(x=>x.id===wid),e=w?.exercises.find(x=>x.id===eid);
@@ -364,4 +365,38 @@ function fitCleanDuplicateExercises(wid){
  w.exercises=fitRecommendedOrder(clean);
  if(!save()){w.exercises=old;return}
  fitEditExerciseList(wid);toast(count+' ejercicios repetidos eliminados');
+}
+
+
+/* Redistribución acotada del volumen al eliminar un ejercicio. */
+function fitRedistributeRemovedSets(w,removed){
+ if(!removed||!['piernas','torso','cuerpo','fuerza','funcional'].includes(w.type))return 0;
+ // No aumentar series con registros existentes; respetar siempre ejercicios finalizados.
+ const eligible=w.exercises.filter(e=>!(e.actual||[]).length&&Number(e.sets)>0&&Number(e.sets)<5);
+ if(!eligible.length)return 0;
+ const budget=Math.min(3,Math.max(1,Number(removed.sets)||2));
+ const countByGroup={};
+ for(const e of w.exercises){const group=fitMuscleGroupForExercise(e)||'otros';countByGroup[group]=(countByGroup[group]||0)+Number(e.sets||0)}
+ let added=0;
+ for(let i=0;i<budget;i++){
+  const candidates=eligible.filter(e=>e.sets<5);
+  if(!candidates.length)break;
+  // Se reparte entre músculos con menos series y se evita cargar siempre el primer ejercicio.
+  candidates.sort((a,b)=>{
+   const ga=fitMuscleGroupForExercise(a)||'otros',gb=fitMuscleGroupForExercise(b)||'otros';
+   return (countByGroup[ga]||0)-(countByGroup[gb]||0)||a.sets-b.sets||w.exercises.indexOf(a)-w.exercises.indexOf(b);
+  });
+  const chosen=candidates[0],group=fitMuscleGroupForExercise(chosen)||'otros';
+  chosen.sets++;countByGroup[group]=(countByGroup[group]||0)+1;added++;
+ }
+ return added;
+}
+function fitChangeSets(wid,eid,delta){
+ const w=own(state.plans).find(x=>x.id===wid),e=w?.exercises.find(x=>x.id===eid);
+ if(!w||!e||w.completed)return;
+ const next=Math.max((e.actual||[]).length||1,Math.min(5,Number(e.sets||3)+delta));
+ if(next===e.sets)return;
+ const previous=e.sets;e.sets=next;
+ if(!save()){e.sets=previous;return}
+ fitEditExerciseList(wid);
 }
