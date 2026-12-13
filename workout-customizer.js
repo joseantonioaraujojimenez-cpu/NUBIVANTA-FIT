@@ -218,3 +218,25 @@ openWorkout=function(wid){
  }
 };
 alternative=function(wid,eid){fitReplaceExerciseMenu(wid,eid)};
+
+/* Ajusta volumen del constructor por músculos: no limita una sesión de 45 minutos a 4 ejercicios. */
+fitBuildMuscleExercises=function(pref,date){
+ const selected=[...new Set((pref.muscles||[]).filter(g=>(FIT_MUSCLES[pref.type]||[]).some(a=>a[0]===g)))];
+ if(!selected.length)return [];
+ const minutes=Number(pref.minutes)||45,max=Math.max(selected.length,Math.min(10,minutes>=75?10:minutes>=60?8:minutes>=40?7:minutes>=30?5:3));
+ const options=Object.fromEntries(selected.map(g=>[g,fitDetailedOptions(g,pref.place)]));
+ const out=[],used=new Set();
+ for(let round=0;round<12&&out.length<max;round++){
+  let added=false;
+  for(let i=0;i<selected.length&&out.length<max;i++){
+   const group=selected[i],opts=options[group]||[];
+   const preferred=opts.length?opts[(round+i+new Date(date+'T12:00:00').getDate())%opts.length]:null;
+   const candidate=(preferred&&!used.has(preferred[0])?preferred:null)||opts.find(opt=>!used.has(opt[0]));
+   if(!candidate)continue;
+   const exercise=fitExerciseCatalogItem(group,candidate[0],pref.place,minutes<=35?2:3,10);
+   if(exercise){out.push(exercise);used.add(candidate[0]);added=true}
+  }
+  if(!added)break;
+ }
+ return out;
+};
