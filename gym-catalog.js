@@ -34,6 +34,7 @@ const FIT_GYM_CATEGORIES=[
   ['dipmachine','Fondos asistidos','triceps'],['tpush','Tríceps en polea','triceps']
  ]],
  ['Espalda y bíceps',[
+  ['pullup','Barra de dominadas (dominadas libres)','espalda'],['weightedpullup','Dominadas con cinturón de lastre','espalda'],
   ['pulldown','Jalón al pecho','espalda'],['narrowpulldown','Jalón agarre neutro','espalda'],
   ['cable','Remo bajo sentado','espalda'],['chestrow','Remo con apoyo de pecho','espalda'],
   ['highrow','Remo alto en máquina','espalda'],['singlecable','Remo unilateral en polea','espalda'],
@@ -164,6 +165,8 @@ const FIT_GYM_REFERENCE_PHOTOS={
 };
 const FIT_GYM_ENGLISH_TERMS={
  benchbar:'barbell flat bench press correct technique',
+ pullup:'strict bodyweight pull ups correct form',
+ weightedpullup:'weighted pull ups dip belt correct form',
  legpressplate:'plate loaded leg press machine',
  press:'seated leg press machine',
  legpresshorizontal:'horizontal leg press machine',
