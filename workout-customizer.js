@@ -251,6 +251,7 @@ function fitExercisePattern(ex){
  if(/tr[ií]cep|extensi[oó]n de tr[ií]cep/.test(n)||['tpush','tdumb','rope','overhead','wall'].includes(k))return 'tricep-extension';
  if(/press de banca|press de pecho|press inclinado|press con mancuernas|flexi[oó]n/.test(n)||['benchbar','bench','machine','push','inclinemachine','inclinedb'].includes(k))return 'horizontal-press';
  if(/press de hombros|press militar/.test(n)||['shpress','dbshoulder'].includes(k))return 'shoulder-press';
+ if(['pullup','weightedpullup','pull'].includes(k)||/dominadas?/.test(n))return 'vertical-pull';
  const groups=[
  ['unilateral-knee','split|lunge|zancada|sentadilla dividida'],
  ['squat','squat|chair|press|hack|smithsquat|sentadilla|prensa'],
@@ -430,4 +431,28 @@ fitDetailedOptions=function(group,place){
  const options=fitOriginalDetailedOptions(group,place),available=new Set(p().gymMachines||[]);
  if(!available.size)return options;
  return options.slice().sort((a,b)=>Number(available.has(b[0]))-Number(available.has(a[0])));
+};
+
+
+/* El peso de las dominadas lastradas es únicamente el lastre adicional. */
+const fitBeforePullupWorkout=openWorkout;
+openWorkout=function(wid){
+ fitBeforePullupWorkout(wid);
+ const session=own(state.plans).find(x=>x.id===wid);
+ if(!session)return;
+ const blocks=document.querySelectorAll('#modal .workoutExercise');
+ blocks.forEach((block,i)=>{
+  const e=session.exercises?.[i];if(!e||!['pullup','weightedpullup'].includes(e.key))return;
+  const weight=document.getElementById('kg_'+e.id);
+  if(!weight)return;
+  const label=weight.closest('div')?.querySelector('label');
+  if(label)label.textContent=e.key==='weightedpullup'?'Lastre añadido (kg)':'Lastre (kg; 0 = peso corporal)';
+  if(e.key==='pullup')weight.value='0';
+  if(e.key==='weightedpullup'){
+   weight.placeholder='Solo los kg añadidos';
+   const hint=document.createElement('p');hint.className='muted small';
+   hint.textContent='Anota solo los kilos de lastre, no tu peso corporal.';
+   weight.parentElement.append(hint);
+  }
+ });
 };
