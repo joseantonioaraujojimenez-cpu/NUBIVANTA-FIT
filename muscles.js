@@ -155,4 +155,21 @@ openWorkout=function(id){
  });
 };
 const fitMuscleOldTraining=training;
-training=function(){return fitMuscleOldTraining()+fitMuscleDashboard()};
+training=function(){return fitMuscleDashboard()+fitMuscleOldTraining()};
+
+function fitMusclePickerHtml(day,type,selected){
+ const visible=['torso','piernas'].includes(type),chosen=Array.isArray(selected)?selected:[];
+ const parts=Object.entries(FIT_MUSCLES).flatMap(([kind,groups])=>groups.map(([id,label])=>{
+  const checked=chosen.includes(id)?'checked':'';
+  return '<label class="inlinecheck" data-fit-muscle-kind="'+kind+'" style="font-weight:500;'+(kind===type?'':'display:none;')+'"><input type="checkbox" name="muscle_'+day+'" value="'+id+'" '+checked+'> '+esc(label)+'</label>';
+ })).join('');
+ return '<div id="fitMuscle_'+day+'" class="fit-muscle-picker" style="margin-top:8px;'+(visible?'':'display:none;')+'"><label>Grupos musculares que quieres trabajar</label><div class="taggrid">'+parts+'</div></div>';
+}
+function fitToggleMusclePicker(day){
+ const type=document.querySelector('[name="type_'+day+'"]').value,panel=document.getElementById('fitMuscle_'+day);
+ if(!panel)return;
+ const active=type==='torso'||type==='piernas';panel.style.display=active?'':'none';
+ panel.querySelectorAll('[data-fit-muscle-kind]').forEach(label=>{
+  label.style.display=label.dataset.fitMuscleKind===type?'inline-flex':'none';
+ });
+}
