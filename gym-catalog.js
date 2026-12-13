@@ -26,7 +26,7 @@ const FIT_GYM_CATEGORIES=[
   ['donkeycalf','Gemelos tipo donkey','gemelos'],['tibialis','Máquina de tibial anterior','gemelos']
  ]],
  ['Pecho, hombros y tríceps',[
-  ['machine','Press de pecho horizontal','pecho'],['inclinemachine','Press de pecho inclinado','pecho'],
+  ['benchbar','Press de banca con barra (banco y soportes)','pecho'],['machine','Press de pecho horizontal','pecho'],['inclinemachine','Press de pecho inclinado','pecho'],
   ['declinechest','Press de pecho declinado','pecho'],['chestunilateral','Press de pecho unilateral','pecho'],
   ['fly','Pec deck / aperturas de pecho','pecho'],['shpress','Press de hombros','hombros'],
   ['lateralmachine','Elevaciones laterales en máquina','hombros'],['reardelt','Pájaros / deltoide posterior','hombros'],
@@ -163,6 +163,7 @@ const FIT_GYM_REFERENCE_PHOTOS={
  rowerg:'Rowing machine.jpg'
 };
 const FIT_GYM_ENGLISH_TERMS={
+ benchbar:'barbell flat bench press correct technique',
  legpressplate:'plate loaded leg press machine',
  press:'seated leg press machine',
  legpresshorizontal:'horizontal leg press machine',
