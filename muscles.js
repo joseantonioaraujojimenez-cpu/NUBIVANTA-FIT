@@ -5,7 +5,7 @@ const FIT_MUSCLES={
  piernas:[['cuadriceps','Cuádriceps'],['isquios','Isquiotibiales'],['gluteos','Glúteos'],['gemelos','Gemelos'],['aductores','Aductores'],['abductores','Abductores']]
 };
 const FIT_MUSCLE_CATALOG={
- pecho:[['machine','Press de pecho en máquina','gimnasio'],['bench','Press con mancuernas','mancuernas'],['push','Flexiones inclinadas','']],
+ pecho:[['benchbar','Press de banca con barra','barra'],['machine','Press de pecho en máquina','gimnasio'],['bench','Press con mancuernas','mancuernas'],['push','Flexiones inclinadas','']],
  espalda:[['cable','Remo sentado en polea','gimnasio'],['dbrow','Remo con mancuerna a una mano','mancuernas'],['band','Remo con goma','gomas']],
  hombros:[['shpress','Press de hombros en máquina','gimnasio'],['lateral','Elevaciones laterales con mancuernas','mancuernas'],['raise','Elevaciones laterales sin carga','']],
  biceps:[['bcurl','Curl de bíceps en polea','gimnasio'],['dcurl','Curl de bíceps con mancuernas','mancuernas'],['isocurl','Curl isométrico de bíceps','']],
