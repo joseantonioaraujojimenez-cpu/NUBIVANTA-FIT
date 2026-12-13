@@ -165,7 +165,7 @@ function fitMusclePickerHtml(day,type,selected){
   const checked=chosen.includes(id)?'checked':'';
   return '<label class="inlinecheck" data-fit-muscle-kind="'+kind+'" style="font-weight:500;'+(kind===type?'':'display:none;')+'"><input type="checkbox" name="muscle_'+day+'" value="'+id+'" '+checked+'> '+esc(label)+'</label>';
  })).join('');
- return '<div id="fitMuscle_'+day+'" class="fit-muscle-picker" style="margin-top:8px;'+(visible?'':'display:none;')+'"><label>Grupos musculares que quieres trabajar</label><div class="taggrid">'+parts+'</div></div>';
+ return '<div id="fitMuscle_'+day+'" class="fit-muscle-picker" style="margin-top:8px;'+(visible?'':'display:none;')+'"><label>Grupos musculares que quieres trabajar</label><div class="taggrid" onchange="fitRefreshMuscleAdvice('+day+')">'+parts+'</div><div class="fit-muscle-advice" id="fitMuscleAdvice_'+day+'"><div class="muted small">Elige un grupo para ver combinaciones recomendadas.</div></div></div>';
 }
 function fitToggleMusclePicker(day){
  const type=document.querySelector('[name="type_'+day+'"]').value,panel=document.getElementById('fitMuscle_'+day);
@@ -174,4 +174,78 @@ function fitToggleMusclePicker(day){
  panel.querySelectorAll('[data-fit-muscle-kind]').forEach(label=>{
   label.style.display=label.dataset.fitMuscleKind===type?'inline-flex':'none';
  });
+ fitRefreshMuscleAdvice(day);
 }
+
+/* Orientación local de combinaciones. No se asigna carga automáticamente. */
+const FIT_MUSCLE_COMBOS={
+ cuadriceps:[['gluteos','isquios'],'Combina el trabajo de extensión de rodilla con cadena posterior para una sesión de pierna equilibrada.'],
+ isquios:[['gluteos','gemelos'],'Complementa la flexión de rodilla con el trabajo de extensión de cadera.'],
+ gluteos:[['isquios','abductores'],'Combina extensión de cadera y estabilidad lateral.'],
+ gemelos:[['cuadriceps','isquios'],'Si tienes tiempo, añade músculos grandes de pierna antes del trabajo de gemelos.'],
+ aductores:[['gluteos','abductores'],'Combina trabajo de cadera interno y lateral con glúteos.'],
+ abductores:[['gluteos','aductores'],'Prioriza glúteos y control lateral de cadera; añade aductores si queda tiempo.'],
+ pecho:[['triceps','hombros'],'Los ejercicios de empuje ya implican tríceps y deltoides anterior: encajan bien en la misma sesión.'],
+ espalda:[['biceps','core'],'Los tirones también implican bíceps; añade control del tronco como complemento.'],
+ hombros:[['pecho','triceps'],'Una sesión de empuje combina hombros, pecho y tríceps.'],
+ biceps:[['espalda','core'],'Empareja bíceps con espalda: comparten trabajo en los movimientos de tracción.'],
+ triceps:[['pecho','hombros'],'Empareja tríceps con pecho u hombros: comparten trabajo en los movimientos de empuje.'],
+ core:[['espalda','pecho'],'El trabajo del tronco puede complementar una sesión de torso sin ocupar todo el entrenamiento.']
+};
+function fitMuscleLabel(key){
+ for(const groups of Object.values(FIT_MUSCLES)){const pair=groups.find(g=>g[0]===key);if(pair)return pair[1]}
+ return key;
+}
+function fitMuscleRecommendations(primary,type,minutes,day){
+ const entry=FIT_MUSCLE_COMBOS[primary];if(!entry)return null;
+ const allowed=(FIT_MUSCLES[type]||[]).map(x=>x[0]);
+ const completed=fitWeeklyMuscleStatus().done,advice=[];
+ const maxExtra=Math.max(0,Math.min(2,Math.floor((Number(minutes)||45)/15)-1));
+ const otherDays=(p().customTrainingWeek||{});
+ const otherMuscles=new Set(Object.entries(otherDays).filter(([d])=>Number(d)!==Number(day)).flatMap(([,v])=>v.muscles||[]));
+ const sorted=entry[0].filter(g=>allowed.includes(g)).sort((a,b)=>{
+   const penalty=g=>(completed.has(g)?3:0)+(otherMuscles.has(g)?1:0);
+   return penalty(a)-penalty(b);
+ });
+ const pick=sorted.slice(0,maxExtra);
+ if(completed.has(primary))advice.push(fitMuscleLabel(primary)+' ya figura como trabajado esta semana.');
+ if(pick.some(g=>completed.has(g)))advice.push('Alguno de los grupos complementarios ya se ha trabajado esta semana; puedes reducir volumen.');
+ const restrictions=String(p().restrictions||'').toLowerCase();
+ if(type==='piernas'&&/rodilla|menisc|lca|edema|dolor|lesi[oó]n/.test(restrictions))advice.push('Por las limitaciones anotadas en tu perfil, comprueba molestias y tolerancia antes de cargar pierna; evita progresar ante dolor o inflamación.');
+ if(maxExtra===0)advice.push('Con esta duración, prioriza el músculo principal.');
+ return {primary,groups:[primary,...pick],reason:entry[1],notes:advice};
+}
+function fitCurrentPrimary(day){
+ const type=document.querySelector('[name="type_'+day+'"]')?.value;
+ const panel=document.getElementById('fitMuscle_'+day);
+ const selected=[...(panel?.querySelectorAll('input[type="checkbox"]:checked')||[])].filter(x=>(FIT_MUSCLES[type]||[]).some(a=>a[0]===x.value)).map(x=>x.value);
+ return {type,selected};
+}
+function fitRefreshMuscleAdvice(day){
+ const {type,selected}=fitCurrentPrimary(day),panel=document.getElementById('fitMuscleAdvice_'+day);
+ if(!panel||!['torso','piernas'].includes(type))return;
+ if(!selected.length){panel.innerHTML='<div class="muted small">Marca primero el músculo principal para obtener una combinación.</div>';return}
+ const primary=selected[0],minutes=Number(document.querySelector('[name="minutes_'+day+'"]')?.value)||45;
+ const recommendation=fitMuscleRecommendations(primary,type,minutes,day);
+ if(!recommendation)return;
+ const newGroups=recommendation.groups.map(fitMuscleLabel).join(' + ');
+ panel.innerHTML='<div class="info" style="margin-top:9px"><b>Propuesta: '+esc(newGroups)+'</b>'+
+ '<p class="small">'+esc(recommendation.reason)+'</p>'+
+ recommendation.notes.map(x=>'<p class="small">'+esc(x)+'</p>').join('')+
+ '<button type="button" class="btn secondary tiny" onclick="fitApplyMuscleSuggestion('+day+')">Usar esta combinación</button></div>';
+}
+function fitApplyMuscleSuggestion(day){
+ const {type,selected}=fitCurrentPrimary(day);if(!selected.length)return;
+ const minutes=Number(document.querySelector('[name="minutes_'+day+'"]')?.value)||45;
+ const proposal=fitMuscleRecommendations(selected[0],type,minutes,day);if(!proposal)return;
+ const panel=document.getElementById('fitMuscle_'+day);
+ panel.querySelectorAll('input[type="checkbox"]').forEach(input=>{
+   input.checked=proposal.groups.includes(input.value);
+ });
+ fitRefreshMuscleAdvice(day);
+}
+const fitEarlierMuscleEditor=fitOpenCustomWeek;
+fitOpenCustomWeek=function(){
+ fitEarlierMuscleEditor();
+ FIT_CUSTOM_DAYS.forEach(([,day])=>fitRefreshMuscleAdvice(day));
+};
