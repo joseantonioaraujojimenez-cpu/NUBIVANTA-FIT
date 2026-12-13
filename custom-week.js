@@ -10,7 +10,7 @@ const fitPreviousTraining=training;
 const fitPreviousGenerateWeek=generateWeek;
 training=function(){
  const original=fitPreviousTraining();
- const entry='<div class="card"><div class="between"><div><b>Diseña tu propia semana</b><div class="muted small">Tú eliges qué entrenar cada día; la app prepara las sesiones.</div></div></div><div class="actions"><button class="btn" onclick="fitOpenCustomWeek()">✍️ Mi semana a medida</button><button class="btn secondary" onclick="fitGenerateCustomWeek(false)">Aplicar mi semana</button></div><div class="muted small">'+(p().customTrainingWeek?'Distribución personalizada guardada en este perfil.':'Todavía no has definido tu distribución.')+'</div></div>';
+ const entry='<div class="card"><div class="between"><div><b>Diseña tu propia semana</b><div class="muted small">Tú eliges qué entrenar cada día; la app prepara las sesiones.</div></div></div><div class="actions"><button class="btn" onclick="fitOpenCustomWeek()">✍️ Mi semana a medida</button><button class="btn secondary" onclick="fitGenerateCustomWeek(false)">Aplicar mi semana</button>'+(p().customTrainingWeekEnabled?'<button class="btn ghost" onclick="fitStopCustomWeek()">Dejar de repetir esta distribución</button>':'')+'</div><div class="muted small">'+(p().customTrainingWeek?'Distribución personalizada guardada en este perfil.':'Todavía no has definido tu distribución.')+'</div></div>';
  return original.replace('<div class="card">',entry+'<div class="card">');
 };
 function fitCustomWeekDefaults(){
