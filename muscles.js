@@ -37,6 +37,8 @@ const FIT_EXTRA_DETAILS={
 function fitMuscleGroupForExercise(e){
  if(!e)return null;
  if(e.muscleGroup)return e.muscleGroup;
+ if(e.key==='bridge')return 'gluteos';
+ if(['hinge','bhinge','curl'].includes(e.key))return 'isquios';
  const n=String(e.name||'').toLocaleLowerCase('es'),key=e.key;
  for(const [group,choices] of Object.entries(FIT_MUSCLE_CATALOG)){
   if(choices.some(item=>item[0]===key||item[1].toLowerCase()===n))return group;
@@ -89,7 +91,7 @@ function fitBuildMuscleExercises(pref,date){
 }
 function fitWeeklyMuscleStatus(){
  const dates=fitKeyDates(),start=dates[0],end=dates[6],done=new Set(),inProgress=new Set(),planned=new Set();
- own(state.workouts).filter(w=>w.date>=start&&w.date<=end).forEach(w=>(w.exercises||[]).forEach(e=>{
+ own(state.workouts).filter(w=>w.completed&&w.date>=start&&w.date<=end).forEach(w=>(w.exercises||[]).forEach(e=>{
   if((e.actual||[]).length){let g=fitMuscleGroupForExercise(e);if(g)done.add(g)}
  }));
  own(state.plans).filter(w=>w.date>=start&&w.date<=end).forEach(w=>(w.exercises||[]).forEach(e=>{
