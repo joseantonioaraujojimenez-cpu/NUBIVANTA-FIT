@@ -312,3 +312,36 @@ fitGymPhotoMarkup=function(id,label){
   '<a href="'+query+'" target="_blank" rel="noopener noreferrer" style="font-size:10px;display:block;margin-top:3px">Buscar en catálogo fitness</a></div>';
 };
 fitLoadGymPhotoGroup=function(){/* No extraer fotos automáticamente por nombre. */};
+
+
+/* Vídeo de referencia para TODAS las máquinas. Es una búsqueda de YouTube,
+   no un vídeo individual verificado. Nunca se muestra una imagen inventada. */
+function fitGymYouTubeLink(id,label){
+ const term=FIT_GYM_ENGLISH_TERMS[id]||label;
+ return 'https://www.youtube.com/results?search_query='+
+  encodeURIComponent(term+' machine proper technique exercise demonstration');
+}
+fitGymPhotoMarkup=function(id,label){
+ const ref=FIT_VERIFIED_FITNESS_PHOTOS[id],video=fitGymYouTubeLink(id,label);
+ const videoButton='<a href="'+video+'" target="_blank" rel="noopener noreferrer"'+
+  ' aria-label="Buscar vídeo de '+esc(label)+' en YouTube"'+
+  ' style="display:block;text-align:center;padding:8px 5px;background:#d52928;color:white;border-radius:8px;text-decoration:none;font-weight:650;font-size:12px;margin-top:6px">'+
+  '▶ YouTube · vídeo real</a>';
+ if(ref){
+  return '<div style="width:118px;flex-shrink:0">'+
+   '<a href="'+ref.page+'" rel="noopener noreferrer" target="_blank" aria-label="Foto de producto de '+esc(label)+'">'+
+   '<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+ref.image+
+   '" alt="Máquina '+esc(label)+' · modelo de referencia"'+
+   ' style="width:116px;height:91px;object-fit:contain;background:#f4f6f7;border-radius:8px"'+
+   ' onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'">'+
+   '<span style="display:none;font-size:11px">Imagen no disponible; consulta el vídeo.</span></a>'+
+   '<a href="'+ref.page+'" rel="noopener noreferrer" target="_blank" style="font-size:10px;display:block;margin-top:3px">Foto · '+esc(ref.source)+'</a>'+
+   videoButton+'</div>';
+ }
+ return '<div style="width:118px;flex-shrink:0">'+
+  '<a href="'+video+'" target="_blank" rel="noopener noreferrer" aria-label="Buscar en YouTube '+esc(label)+'"'+
+  ' style="width:116px;height:91px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#fce8e7;border:1px solid #e8bbb9;border-radius:8px;text-decoration:none">'+
+  '<span style="font-size:30px;color:#bf1e1e;line-height:1">▶</span>'+
+  '<span style="font-size:11px;color:#813333;margin-top:7px">Demostraciones reales</span></a>'+
+  videoButton+'</div>';
+};
