@@ -20,17 +20,17 @@ function fitCustomWeekDefaults(){
    return {name,day,type:saved?saved.type:(planned?planned.type:((x.days||[]).includes(day)?(x.preferredSport||'cuerpo'):'descanso')),
      minutes:saved?saved.minutes:(planned?planned.minutes:(x.minutes||45)),
      place:saved?saved.place:(planned?planned.place:(x.location||'gimnasio')),
-     focus:saved?saved.focus:'',exercises:saved?saved.exercises:''};
+     focus:saved?saved.focus:'',exercises:saved?saved.exercises:'',muscles:saved&&Array.isArray(saved.muscles)?saved.muscles:[]};
  });
 }
 function fitOpenCustomWeek(){
  if(typeof fitSetupPrompt==='function'&&fitSetupPrompt())return;
  const rows=fitCustomWeekDefaults();
- const items=rows.map(({name,day,type,minutes,place,focus,exercises})=>{
+ const items=rows.map(({name,day,type,minutes,place,focus,exercises,muscles})=>{
  const options=Object.entries(FIT_CUSTOM_TYPES).map(([v,label])=>'<option value="'+v+'" '+(type===v?'selected':'')+'>'+label+'</option>').join('');
  const places=Object.entries({casa:'Casa',gimnasio:'Gimnasio',exterior:'Exterior',viaje:'Viaje'}).map(([v,label])=>'<option value="'+v+'" '+(place===v?'selected':'')+'>'+label+'</option>').join('');
  return '<div class="card" style="padding:12px;margin:9px 0"><div class="between"><b>'+name+'</b><span class="muted small">Personalizable</span></div>'+
- '<label>¿Qué quieres entrenar?</label><select name="type_'+day+'">'+options+'</select>'+
+ '<label>¿Qué quieres entrenar?</label><select name="type_'+day+'" onchange="fitToggleMusclePicker('+day+')">'+options+'</select>'+fitMusclePickerHtml(day,type,muscles)+
  '<div class="formgrid"><div><label>Minutos</label><input name="minutes_'+day+'" type="number" min="10" max="240" value="'+Number(minutes||45)+'"></div><div><label>Lugar</label><select name="place_'+day+'">'+places+'</select></div></div>'+
  '<label>Objetivo de la sesión (opcional)</label><input name="focus_'+day+'" maxlength="220" value="'+esc(focus)+'" placeholder="Ej.: cuádriceps y estabilidad, suave...">'+
  '<label>Ejercicios que quieres (opcional)</label><textarea name="exercises_'+day+'" rows="2" placeholder="Uno por línea. Ej.: Prensa 3x12">'+esc(exercises)+'</textarea></div>';
@@ -53,8 +53,10 @@ function fitSaveCustomWeek(event){
   saved[day]={type:Object.hasOwn(FIT_CUSTOM_TYPES,type)?type:'descanso',minutes:Math.max(10,Math.min(240,minutes||45)),
     place:['casa','gimnasio','exterior','viaje'].includes(place)?place:'casa',
     focus:String(f.get('focus_'+day)||'').trim().slice(0,220),
-    exercises:String(f.get('exercises_'+day)||'').trim().slice(0,1400)};
+    exercises:String(f.get('exercises_'+day)||'').trim().slice(0,1400),
+    muscles:f.getAll('muscle_'+day).filter(v=>(FIT_MUSCLES[type]||[]).some(a=>a[0]===v))};
  }
+ for(const [d,pref] of Object.entries(saved)){if(['torso','piernas'].includes(pref.type)&&!pref.muscles.length){toast('Selecciona al menos un grupo muscular');return}}
  x.customTrainingWeek=saved;x.customTrainingWeekEnabled=true;
  x.days=Object.entries(saved).filter(([d,v])=>v.type!=='descanso').map(([d])=>Number(d));
  if(!save())return;
@@ -81,7 +83,8 @@ function fitGenerateCustomWeek(replace=false){
    workout.customWeek=true;workout.automatic=false;
    workout.userFocus=pref.focus;
    if(pref.focus)workout.notes=(workout.notes?workout.notes+'\n':'')+'Preferencia personal: '+pref.focus;
-   if(exerciseList.length)workout.exercises=exerciseList;
+   if(['torso','piernas'].includes(pref.type)&&Array.isArray(pref.muscles)&&pref.muscles.length){workout.muscleGroups=pref.muscles.slice();if(!exerciseList.length)workout.exercises=fitBuildMuscleExercises(pref,date)}
+   if(exerciseList.length)workout.exercises=exerciseList.map(e=>({...e,muscleGroup:fitMuscleGroupForExercise(e)}));
    if(pref.focus)workout.title+=' · '+pref.focus.slice(0,45);
    state.plans.push(workout);
   }
