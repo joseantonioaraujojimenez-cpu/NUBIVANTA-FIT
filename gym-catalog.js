@@ -112,7 +112,7 @@ function fitSaveGymInventory(event){
 }
 function fitGymAvailableOptions(group,place){
  const options=fitOriginalDetailedOptions(group,place),status=fitGymCurrentStatus();
- return options.filter(([key])=>status[key]!=='no').sort((a,b)=>Number(status[b[0]]==='si')-Number(status[a[0]]==='si'));
+ return [...new Map(options.filter(([key])=>status[key]!=='no').map(option=>[option[0],option])).values()].sort((a,b)=>Number(status[b[0]]==='si')-Number(status[a[0]]==='si'));
 }
 fitDetailedOptions=function(group,place){
  return fitGymAvailableOptions(group,place);
