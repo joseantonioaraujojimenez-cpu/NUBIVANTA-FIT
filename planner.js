@@ -112,7 +112,9 @@ const exercises={
  cable:['Remo sentado en polea','remo','Mantén el pecho alto y lleva los codos atrás sin balancear el tronco.','gimnasio'],
  band:['Remo con goma','remo','Ancla la goma de forma segura. Tira llevando los codos atrás y vuelve despacio.','gomas'],
  prone:['Elevación en W boca abajo','w','Tumbado boca abajo, forma una W con los brazos. Sepáralos ligeramente del suelo sin levantar la cabeza.',''],
- pull:['Dominada asistida o controlada','dominada','Inicia llevando los hombros lejos de las orejas. Evita balancearte y baja despacio.','dominadas'],
+ pullup:['Dominadas libres','dominada','Desde suspensión activa, eleva el cuerpo sin balancearte y desciende con control. Ajusta las repeticiones a las que puedas hacer con técnica.','dominadas'],
+ weightedpullup:['Dominadas con lastre','dominada','Usa cinturón de lastre seguro y solo cuando domines dominadas estrictas. Registra como peso los kg añadidos, sin sumar tu peso corporal. Mantén un rango cómodo y sin balanceos.','dominadas'],
+  pull:['Dominada asistida o controlada','dominada','Inicia llevando los hombros lejos de las orejas. Evita balancearte y baja despacio.','dominadas'],
  curl:['Curl femoral en máquina','curl','Alinea la rodilla con el eje de la máquina y flexiona con control, sin mover la pelvis.','gimnasio'],
  plank:['Plancha frontal','plancha','Mantén hombros sobre codos y pelvis neutra. Respira con normalidad; para si pierdes la posición.',''],
  dead:['Dead bug','deadbug','Desde boca arriba, extiende brazo y pierna contrarios sin despegar la zona lumbar. Alterna lados.',''],
@@ -128,10 +130,11 @@ function available(p,id){
  if(req==='gimnasio')return location(p)==='gimnasio'&&!/sin maquinas/.test(eq);
  if(req==='mancuernas')return /mancuerna/.test(eq)||(location(p)==='gimnasio'&&!/sin mancuernas/.test(eq));
  if(req==='barra')return /barra|discos/.test(eq)||(location(p)==='gimnasio'&&!/sin barra/.test(eq));
+ if(req==='dominadas')return /dominada|barra de traccion|pull.?up/.test(eq)||(location(p)==='gimnasio'&&!/sin dominadas|sin barra de traccion/.test(eq));
  if(req==='gomas')return /goma|banda/.test(eq);
  return new RegExp(req).test(eq)||(location(p)==='gimnasio'&&!eq);
 }
-const pattern={squat:'rodilla',chair:'rodilla',press:'rodilla',hinge:'bisagra',bhinge:'bisagra',bridge:'bisagra',lunge:'unilateral',calf:'pantorrilla',push:'empuje',bench:'empuje',benchbar:'empuje',machine:'empuje',dbrow:'tiron',cable:'tiron',band:'tiron',prone:'tiron',pull:'vertical',curl:'femoral',plank:'core',dead:'core',bird:'core',balance:'equilibrio',ankle:'movilidad',hip:'movilidad',thorax:'movilidad'};
+const pattern={squat:'rodilla',chair:'rodilla',press:'rodilla',hinge:'bisagra',bhinge:'bisagra',bridge:'bisagra',lunge:'unilateral',calf:'pantorrilla',push:'empuje',bench:'empuje',benchbar:'empuje',machine:'empuje',dbrow:'tiron',cable:'tiron',band:'tiron',prone:'tiron',pull:'vertical',pullup:'vertical',weightedpullup:'vertical',curl:'femoral',plank:'core',dead:'core',bird:'core',balance:'equilibrio',ankle:'movilidad',hip:'movilidad',thorax:'movilidad'};
 const restricted=p=>Boolean(String(p.restrictions||'').trim())&&!p.cleared;
 function exercise(p,id,short=false){const e=exercises[id];const sec=['plank','balance'].includes(id);let sets=short||p.level==='principiante'?2:3;
  return {key:id,name:e[0],video:e[1],how:e[2],sets,reps:sec?25:pattern[id]==='movilidad'?8:pattern[id]==='rodilla'?8:10,rest:['rodilla','bisagra'].includes(pattern[id])?90:60,unit:sec?'s':'reps',actual:[]};
@@ -143,7 +146,7 @@ function strength(p,type,min,i){
  const squat=(i%2?['squat','press','chair']:['press','squat','chair']).find(x=>available(p,x));
  const hinge=(i%2?['hinge','bhinge','bridge']:['bhinge','hinge','bridge']).find(x=>available(p,x));
  let list=type==='piernas'?[squat,hinge,available(p,'curl')?'curl':'bridge','lunge','calf','balance']:
- type==='torso'?[upper(p),row(p),available(p,'pull')?'pull':undefined,'dead','bird']:
+ type==='torso'?[upper(p),row(p),(available(p,'pullup')?'pullup':available(p,'pull')?'pull':undefined),'dead','bird']:
  i%2?[hinge,upper(p),row(p),'lunge','dead','balance']:[squat,row(p),upper(p),hinge,'plank','balance'];
  if(min>=50&&type==='cuerpo')list.push('calf');
  const max=min<=20?2:min<=30?3:min<=40?4:min<=50?5:6;
