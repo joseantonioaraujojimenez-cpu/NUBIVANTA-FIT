@@ -135,3 +135,86 @@ function fitSaveMusclesForDay(ev,wid){
  if(!save()){w.exercises=previous;w.muscleGroups=muscles;return}
  closeModal();openWorkout(wid);toast('Grupos musculares aplicados');
 }
+
+
+/* Acceso directo al selector: sin desplazarse por el formulario semanal de siete días. */
+const fitBaseTrainingMenu=training;
+training=function(){
+ const original=fitBaseTrainingMenu();
+ const quick='<div class="card" style="border:2px solid #68bcb5"><b>¿Qué músculos quieres entrenar?</b><p class="muted small">Elige torso o piernas, marca tus grupos musculares y prepara una sesión con 6–8 ejercicios, según duración.</p><div class="actions"><button class="btn" onclick="fitQuickMusclePicker(\'piernas\')">Piernas · elegir músculos</button><button class="btn secondary" onclick="fitQuickMusclePicker(\'torso\')">Torso · elegir músculos</button><button class="btn ghost" onclick="fitOpenCustomWeek()">Editar toda la semana</button></div></div>';
+ return quick+original;
+};
+function fitQuickMusclePicker(type){
+ const date=selectedDate,w=plDay(date),day=new Date(date+'T12:00:00').getDay();
+ const selected=w&&w.type===type?(w.muscleGroups||[]):[];
+ const groups=FIT_MUSCLES[type],options=groups.map(([id,label])=>'<option value="'+id+'">'+esc(label)+'</option>').join('');
+ const checks=groups.map(([id,label],i)=>'<label class="inlinecheck" style="font-weight:500;margin:5px"><input name="quickMuscle" type="checkbox" value="'+id+'" '+(selected.includes(id)||(!selected.length&&i===0)?'checked':'')+'> '+esc(label)+'</label>').join('');
+ modal('Preparar '+(type==='piernas'?'piernas':'torso'),'\
+ <form onsubmit="fitSaveQuickMuscles(event,\''+type+'\')">\
+ <label>Fecha</label><input name="date" type="date" value="'+date+'" required>\
+ <label>Músculo principal</label><select name="primary" onchange="fitQuickPrimaryChange(this.form)">'+options+'</select>\
+ <label>Otros grupos que quieras trabajar</label><div class="taggrid">'+checks+'</div>\
+ <div class="formgrid"><div><label>Duración (min)</label><input name="minutes" type="number" min="20" max="180" value="'+(w&&w.type===type?w.minutes:(p().minutes||45))+'"></div><div><label>Lugar</label><select name="place"><option value="gimnasio">Gimnasio</option><option value="casa">Casa</option></select></div></div>\
+ <div class="info" id="fitQuickAdvice"></div>\
+ <button class="btn secondary" type="button" onclick="fitQuickSuggest(this.form)">Recomendar combinación</button>\
+ <button class="btn" type="submit">Crear entrenamiento</button>\
+ </form>');
+ const form=document.querySelector('#modal form');if(!form)return;
+ const chosen=selected[0];if(chosen)form.elements.primary.value=chosen;
+ const place=form.elements.place;place.value=w&&w.type===type?w.place:(p().location||'gimnasio');
+ fitQuickSuggest(form,false);
+}
+function fitQuickPrimaryChange(form){
+ const primary=form.elements.primary.value,match=[...form.querySelectorAll('input[name="quickMuscle"]')].find(x=>x.value===primary);
+ if(match)match.checked=true;
+ fitQuickSuggest(form,false);
+}
+function fitQuickSuggest(form,apply=true){
+ const primary=form.elements.primary.value,type=FIT_MUSCLES.torso.some(e=>e[0]===primary)?'torso':'piernas';
+ const day=new Date(form.elements.date.value+'T12:00:00').getDay(),minutes=Number(form.elements.minutes.value)||45;
+ const proposal=fitMuscleRecommendations(primary,type,minutes,day);if(!proposal)return;
+ const area=form.querySelector('#fitQuickAdvice');
+ area.innerHTML='<b>Combinación sugerida: '+proposal.groups.map(fitMuscleLabel).join(' + ')+'</b><p class="small">'+esc(proposal.reason)+'</p>'+proposal.notes.map(x=>'<p class="small">'+esc(x)+'</p>').join('');
+ if(apply)form.querySelectorAll('input[name="quickMuscle"]').forEach(x=>{x.checked=proposal.groups.includes(x.value)});
+}
+function fitSaveQuickMuscles(ev,type){
+ ev.preventDefault();const f=ev.target,data=new FormData(f),date=data.get('date'),minutes=Math.max(20,Math.min(180,Number(data.get('minutes'))||45)),place=data.get('place');
+ const allowed=(FIT_MUSCLES[type]||[]).map(a=>a[0]),groups=data.getAll('quickMuscle').filter(g=>allowed.includes(g));
+ const primary=data.get('primary');
+ if(!groups.includes(primary))groups.unshift(primary);
+ if(!groups.length){toast('Selecciona al menos un músculo');return}
+ if(Fit.restricted(p())){toast('Primero confirma las restricciones y molestias indicadas en tu perfil.');return}
+ const existing=plDay(date);
+ if(existing&&!unusedPlan(existing)){toast('Esta sesión ya tiene series registradas o está finalizada. No se sustituirá.');return}
+ if(existing&&!confirm('¿Sustituir la sesión sin comenzar de '+date+'?'))return;
+ const prev=state.plans.slice();
+ if(existing)state.plans=state.plans.filter(w=>w.id!==existing.id);
+ const w=planSession(date,type,minutes,place);
+ w.muscleGroups=groups;w.customWeek=true;w.userFocus='Músculos: '+groups.map(fitMuscleLabel).join(', ');
+ w.exercises=fitBuildMuscleExercises({type,minutes,place,muscles:groups},date);
+ state.plans.push(w);selectedDate=date;
+ if(!save()){state.plans=prev;return}
+ closeModal();render();openWorkout(w.id);toast('Entreno personalizado creado');
+}
+function fitExpandWorkout(wid){
+ const w=own(state.plans).find(x=>x.id===wid);
+ if(!w||w.completed)return;
+ const before=w.exercises.slice(),size=before.length;fitMoreExercises(w);
+ if(w.exercises.length===size){toast('Puedes añadir más ejercicios desde la lista');fitEditExerciseList(wid);return}
+ if(!save()){w.exercises=before;return}
+ openWorkout(wid);toast('Sesión ampliada a '+w.exercises.length+' ejercicios');
+}
+const fitEarlierRichWorkout=openWorkout;
+openWorkout=function(wid){
+ fitEarlierRichWorkout(wid);
+ const w=own(state.plans).find(z=>z.id===wid);
+ if(!w||w.completed||!['torso','piernas','cuerpo','fuerza','funcional'].includes(w.type))return;
+ const menu=document.querySelector('#modal .sheet');
+ if(!menu)return;
+ const actions=menu.querySelector('#exerciseBlocks + .actions');
+ if(actions&&w.exercises.length<7&&w.minutes>=40){
+  const button=document.createElement('button');button.className='btn secondary';button.textContent='Completar a 7 ejercicios';
+  button.onclick=()=>fitExpandWorkout(wid);actions.append(button);
+ }
+};
+alternative=function(wid,eid){fitReplaceExerciseMenu(wid,eid)};
