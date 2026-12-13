@@ -62,7 +62,11 @@ const FIT_GYM_VIDEO_PAGES={
  legpresshorizontal:'https://musclewiki.com/es-es/exercise/machine-horizontal-leg-press',
  singlepress:'https://musclewiki.com/es-es/exercise/machine-single-leg-leg-press',
  quadext:'https://musclewiki.com/es-es/exercise/machine-leg-extension',
- seatedcurl:'https://musclewiki.com/exercise/machine-seated-leg-curl'
+ seatedcurl:'https://musclewiki.com/exercise/machine-seated-leg-curl',
+ hack:'https://musclewiki.com/exercise/machine-hack-squat?model=f',
+ abductor:'https://musclewiki.com/exercise/machine-hip-abduction',
+ adductor:'https://musclewiki.com/fr-fr/exercise/machine-hip-adduction?model=f',
+ machine:'https://musclewiki.com/exercise/machine-chest-press?model=f'
 };
 function fitGymCurrentStatus(){
  const x=p(),v=x.gymMachineStatus||{},old=new Set(x.gymMachines||[]);
