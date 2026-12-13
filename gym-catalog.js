@@ -251,3 +251,64 @@ function fitLoadGymPhotoGroup(section){
   setTimeout(()=>current.forEach(fitFetchCommonsPhoto),i*280);
  }
 }
+
+
+/* Fotos verificadas de proveedores de material fitness, sustituyen a las búsquedas
+   y archivos genéricos de Commons. No almacenar imágenes de terceros en GitHub. */
+const FIT_VERIFIED_FITNESS_PHOTOS={
+ legpressplate:{
+  image:'https://www.fitnesssuperstore.com/cdn/shop/files/technogymllp-main.webp?v=1758476838&width=1445',
+  page:'https://www.fitnesssuperstore.com/products/technogym-pure-strength-linear-leg-press-plate-loaded-remanufactured',
+  source:'Technogym · Fitness Superstore'
+ },
+ quadext:{
+  image:'https://cdn.myikas.com/images/22897694-2345-464e-bcac-27ac8c0e06b2/85c91c68-d1c3-455a-97cc-083efb591a91/3840/1fe081.webp',
+  page:'https://panattaturkiye.com/fit-evo---leg-extension',
+  source:'Panatta Fit Evo'
+ },
+ seatedcurl:{
+  image:'https://cdn.myikas.com/images/22897694-2345-464e-bcac-27ac8c0e06b2/384e4938-5f85-4ab5-9cc7-c6895d2a78d9/3840/1fe083.webp',
+  page:'https://panattaturkiye.com/fit-evo---seated-leg-curling',
+  source:'Panatta Fit Evo'
+ },
+ lyingcurl:{
+  image:'https://cdn.myikas.com/images/22897694-2345-464e-bcac-27ac8c0e06b2/52d93590-6f78-4ecb-8e59-ad501f64be34/3840/1fw182-2.webp',
+  page:'https://panattaturkiye.com/leg-curling',
+  source:'Panatta · Curl tumbado'
+ },
+ hack:{
+  image:'https://italy-gym.ru/components/com_jshopping/files/img_products/full_701_936a0afe1b149c23ad6d1da4c5f1d5e1.jpg',
+  page:'https://www.panattasport.com/es/freeweight-one/hack-squat/',
+  source:'Panatta · Hack squat'
+ },
+ hipmachine:{
+  image:'https://cdn.shopify.com/s/files/1/0922/5592/products/hip.jpg?v=1630326078',
+  page:'https://strengthandfitness.ie/products/panatta-fit-evo-hip-thrust',
+  source:'Panatta · Hip thrust'
+ },
+ abductor:{
+  image:'https://www.fitnesswholesale.com.au/image/cache/cache/1-1000/131/main/4c9a-abductor-0-1-0-1-1-900x900.png',
+  page:'https://www.fitnesswholesale.com.au/abductor-machine',
+  source:'Panatta · Abductores'
+ },
+ calfseated:{
+  image:'https://cdn.myikas.com/images/22897694-2345-464e-bcac-27ac8c0e06b2/e94baef4-0181-40b6-a6fb-d23e1dc37dd7/3840/1hp588-2.webp',
+  page:'https://panattaturkiye.com/seated-calf',
+  source:'Panatta · Gemelos sentado'
+ }
+};
+fitGymPhotoMarkup=function(id,label){
+ const ref=FIT_VERIFIED_FITNESS_PHOTOS[id];
+ if(ref){
+  return '<div style="width:105px;flex-shrink:0">'+
+   '<a href="'+ref.page+'" rel="noopener noreferrer" target="_blank" aria-label="Foto de producto de '+esc(label)+'">'+
+   '<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+ref.image+'" alt="Máquina '+esc(label)+' · modelo de referencia" style="width:104px;height:95px;object-fit:contain;background:#f4f6f7;border-radius:8px" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'">'+
+   '<span style="display:none;font-size:12px">Ver foto oficial</span></a>'+
+   '<a href="'+ref.page+'" rel="noopener noreferrer" target="_blank" style="font-size:10px;display:block;margin-top:3px">Foto · '+esc(ref.source)+'</a></div>';
+ }
+ // Sin foto verificada: nunca mostrar una máquina equivocada.
+ const query='https://www.google.com/search?tbm=isch&q='+encodeURIComponent('site:panattasport.com '+label+' gym machine');
+ return '<div style="width:105px;flex-shrink:0"><div style="width:104px;height:95px;display:flex;align-items:center;justify-content:center;text-align:center;background:#f0f3f5;border-radius:8px;font-size:12px;color:#516471;padding:7px">Foto pendiente de verificar</div>'+
+  '<a href="'+query+'" target="_blank" rel="noopener noreferrer" style="font-size:10px;display:block;margin-top:3px">Buscar en catálogo fitness</a></div>';
+};
+fitLoadGymPhotoGroup=function(){/* No extraer fotos automáticamente por nombre. */};
