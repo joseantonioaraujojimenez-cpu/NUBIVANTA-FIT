@@ -6,7 +6,7 @@ const FIT_MUSCLES={
 };
 const FIT_MUSCLE_CATALOG={
  pecho:[['benchbar','Press de banca con barra','barra'],['machine','Press de pecho en máquina','gimnasio'],['bench','Press con mancuernas','mancuernas'],['push','Flexiones inclinadas','']],
- espalda:[['cable','Remo sentado en polea','gimnasio'],['dbrow','Remo con mancuerna a una mano','mancuernas'],['band','Remo con goma','gomas']],
+ espalda:[['pullup','Dominadas libres','dominadas'],['weightedpullup','Dominadas con lastre','dominadas'],['cable','Remo sentado en polea','gimnasio'],['dbrow','Remo con mancuerna a una mano','mancuernas'],['band','Remo con goma','gomas']],
  hombros:[['shpress','Press de hombros en máquina','gimnasio'],['lateral','Elevaciones laterales con mancuernas','mancuernas'],['raise','Elevaciones laterales sin carga','']],
  biceps:[['bcurl','Curl de bíceps en polea','gimnasio'],['dcurl','Curl de bíceps con mancuernas','mancuernas'],['isocurl','Curl isométrico de bíceps','']],
  triceps:[['tpush','Extensión de tríceps en polea','gimnasio'],['tdumb','Extensión de tríceps con mancuerna','mancuernas'],['wall','Flexión estrecha en pared','']],
@@ -64,6 +64,7 @@ function fitMuscleCatalogAllowed(requirement,place){
  if(place==='gimnasio')return true;
  if(requirement==='mancuernas')return /mancuerna|pesa|kettlebell/.test(eq);
  if(requirement==='barra')return /barra|discos/.test(eq);
+ if(requirement==='dominadas')return place==='gimnasio'||/dominada|barra de tracci[oó]n|pull.?up/.test(eq);
  if(requirement==='gomas')return /goma|banda/.test(eq);
  return false;
 }
