@@ -400,3 +400,26 @@ function fitChangeSets(wid,eid,delta){
  if(!save()){e.sets=previous;return}
  fitEditExerciseList(wid);
 }
+
+
+/* Equipamiento identificado en vídeo del usuario, diciembre de 2026.
+   Solo se ha identificado de forma fiable la prensa de discos.
+   Las demás máquinas del recorrido necesitan una imagen cercana. */
+FIT_MUSCLE_CATALOG.cuadriceps.unshift(['legpressplate','Prensa de piernas inclinada de discos','gimnasio']);
+FIT_MUSCLE_EXT.cuadriceps.unshift(['legpressplate','Prensa de piernas inclinada de discos','gimnasio']);
+function fitMyGymInventory(){
+ const known=[['legpressplate','Prensa de piernas inclinada de discos','Confirmada visualmente en tu vídeo']];
+ const saved=new Set(p().gymMachines||[]);
+ const html=known.map(([id,label,note])=>'<label class="inlinecheck" style="display:flex;align-items:center;margin:10px 0"><input type="checkbox" name="gymMachine" value="'+id+'" '+(saved.has(id)?'checked':'')+'><span><b>'+esc(label)+'</b><span class="muted small" style="display:block">'+esc(note)+'</span></span></label>').join('');
+ modal('Mi gimnasio · Piernas','<p>Inventario reconocido a partir de tus fotos y vídeos. Marca las máquinas que quieres priorizar en tu perfil. Las demás máquinas del vídeo están pendientes de identificar con imágenes más cercanas.</p><form onsubmit="fitSaveGymInventory(event)">'+html+'<button class="btn">Guardar máquinas</button></form>');
+}
+function fitSaveGymInventory(ev){
+ ev.preventDefault();const f=new FormData(ev.target);
+ p().gymMachines=f.getAll('gymMachine').filter(k=>k==='legpressplate');
+ if(save()){closeModal();render();toast('Máquinas de tu gimnasio guardadas en el perfil')}
+}
+const fitPreviouslyRenderedTraining=training;
+training=function(){
+ const original=fitPreviouslyRenderedTraining();
+ return '<div class="card"><div class="between"><div><b>Mi gimnasio</b><div class="muted small">Máquinas identificadas en tus vídeos y equipamiento disponible</div></div><button class="btn secondary tiny" onclick="fitMyGymInventory()">Ver máquinas</button></div></div>'+original;
+};
