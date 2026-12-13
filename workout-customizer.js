@@ -249,7 +249,7 @@ function fitExercisePattern(ex){
  const k=String(ex.key||'').toLowerCase(),n=String(ex.name||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  if(/b[ií]cep|curl de b[ií]cep|curl martillo|curl predicador/.test(n)||['bcurl','dcurl','isocurl','hammercurl','preacher'].includes(k))return 'bicep-curl';
  if(/tr[ií]cep|extensi[oó]n de tr[ií]cep/.test(n)||['tpush','tdumb','rope','overhead','wall'].includes(k))return 'tricep-extension';
- if(/press de pecho|press inclinado|press con mancuernas|flexi[oó]n/.test(n)||['bench','machine','push','inclinemachine','inclinedb'].includes(k))return 'horizontal-press';
+ if(/press de banca|press de pecho|press inclinado|press con mancuernas|flexi[oó]n/.test(n)||['benchbar','bench','machine','push','inclinemachine','inclinedb'].includes(k))return 'horizontal-press';
  if(/press de hombros|press militar/.test(n)||['shpress','dbshoulder'].includes(k))return 'shoulder-press';
  const groups=[
  ['unilateral-knee','split|lunge|zancada|sentadilla dividida'],
