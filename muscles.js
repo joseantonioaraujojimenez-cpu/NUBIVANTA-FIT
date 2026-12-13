@@ -80,14 +80,14 @@ function fitMuscleExerciseFor(group,place,variant=0,compact=false){
 function fitBuildMuscleExercises(pref,date){
  const selected=(pref.muscles||[]).filter(g=>(FIT_MUSCLES[pref.type]||[]).some(a=>a[0]===g));
  if(!selected.length)return [];
- const budget=Number(pref.minutes)||45,max=Math.max(selected.length,Math.min(7,Math.floor((budget-7)/7)));
+ const budget=Number(pref.minutes)||45,max=Math.max(selected.length,Math.min(9,budget>=60?8:budget>=40?7:budget>=30?5:3));
  let exercises=selected.map((g,i)=>fitMuscleExerciseFor(g,pref.place,Math.abs((new Date(date+'T12:00:00').getDate()+i)%3),budget<40));
  let i=0;
  while(exercises.filter(Boolean).length<max&&i<selected.length){
-  const g=selected[i++],extra=fitMuscleExerciseFor(g,pref.place,1,budget<40);
+  const g=selected[i++],extra=fitMuscleExerciseFor(g,pref.place,Math.floor(i/selected.length)+1,budget<40);
   if(extra&&!exercises.some(e=>e&&e.key===extra.key))exercises.push(extra);
  }
- return exercises.filter(Boolean).slice(0,7);
+ return exercises.filter(Boolean).slice(0,9);
 }
 function fitWeeklyMuscleStatus(){
  const dates=fitKeyDates(),start=dates[0],end=dates[6],done=new Set(),inProgress=new Set(),planned=new Set();
