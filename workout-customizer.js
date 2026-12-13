@@ -423,3 +423,11 @@ training=function(){
  const original=fitPreviouslyRenderedTraining();
  return '<div class="card"><div class="between"><div><b>Mi gimnasio</b><div class="muted small">Máquinas identificadas en tus vídeos y equipamiento disponible</div></div><button class="btn secondary tiny" onclick="fitMyGymInventory()">Ver máquinas</button></div></div>'+original;
 };
+
+/* El inventario personal, si está activado, precede a opciones genéricas. */
+const fitOriginalDetailedOptions=fitDetailedOptions;
+fitDetailedOptions=function(group,place){
+ const options=fitOriginalDetailedOptions(group,place),available=new Set(p().gymMachines||[]);
+ if(!available.size)return options;
+ return options.slice().sort((a,b)=>Number(available.has(b[0]))-Number(available.has(a[0])));
+};
