@@ -146,3 +146,108 @@ openWorkout=function(wid){
   el.appendChild(link);
  });
 };
+
+
+/* Fotos de referencia. Se enlaza la página original para créditos y licencia. 
+ * Se usa Commons únicamente; nunca se presenta la foto como el modelo exacto del gimnasio. */
+const FIT_GYM_REFERENCE_PHOTOS={
+ legpressplate:'Leg press machine loaded with plates.jpg',
+ press:'Gym Leg Press Machine.jpg',
+ legpresshorizontal:'Leg Press Machine.jpg',
+ quadext:'LegExtensionMachineExercise.JPG',
+ lyingcurl:'LyingLegCurlMachineExercise.JPG',
+ hack:'David Jobson & Ziggy Chima; machine hack squat.jpg',
+ machine:'Girl doing chest press machine exercise.jpg',
+ cablestation:'Székesfehérvár, Cutler Gym, Combined cable machine.jpg',
+ elliptical:'Elliptical machine.jpg',
+ rowerg:'Rowing machine.jpg'
+};
+const FIT_GYM_ENGLISH_TERMS={
+ legpressplate:'plate loaded leg press machine',
+ press:'seated leg press machine',
+ legpresshorizontal:'horizontal leg press machine',
+ legpressvertical:'vertical leg press exercise machine',
+ singlepress:'single leg press machine',
+ hack:'hack squat machine',
+ pendulum:'pendulum squat gym machine',
+ beltsquat:'belt squat exercise machine',
+ smithsquat:'Smith machine gym',
+ quadext:'leg extension machine gym',
+ seatedcurl:'seated leg curl gym machine',
+ lyingcurl:'lying leg curl machine',
+ singlecurl:'single leg curl machine gym',
+ hipmachine:'hip thrust machine gym',
+ gthrust:'glute drive machine',
+ kickback:'glute kickback machine',
+ abductor:'hip abduction machine gym',
+ adductor:'hip adduction machine gym',
+ calfseated:'seated calf raise machine',
+ calfstanding:'standing calf raise machine'
+};
+const fitCommonsFilePage=filename=>'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(filename.replaceAll(' ','_'));
+const fitCommonsThumb=filename=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(filename)+'?width=240';
+function fitGymPhotoMarkup(id,label){
+ const file=FIT_GYM_REFERENCE_PHOTOS[id],term=FIT_GYM_ENGLISH_TERMS[id]||label+' gym machine';
+ const search='https://commons.wikimedia.org/w/index.php?search='+encodeURIComponent(term)+'&title=Special:MediaSearch&type=image';
+ const photo=file?'<img loading="lazy" decoding="async" src="'+fitCommonsThumb(file)+'" alt="Foto de referencia de '+esc(label)+'" style="width:92px;height:76px;object-fit:contain;background:#f0f3f5;border-radius:9px" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'">' :'<div class="fitGymRemotePhoto" data-search="'+esc(term)+'" data-machine="'+id+'" style="width:92px;height:76px;display:grid;place-items:center;background:#eef3f6;border-radius:9px;color:#647589;font-size:11px;text-align:center">Ver foto<br>↓</div>';
+ const fallback=file?'<span class="muted small" style="display:none">Imagen no disponible</span>':'';
+ const source=file?fitCommonsFilePage(file):search;
+ return '<div style="width:98px;flex-shrink:0"><a href="'+source+'" target="_blank" rel="noopener noreferrer" aria-label="Abrir foto de '+esc(label)+'">'+photo+fallback+'</a><a href="'+source+'" target="_blank" rel="noopener noreferrer" style="font-size:10px;display:block;margin-top:3px">Foto y créditos</a></div>';
+}
+fitMyGymInventory=function(){
+ const status=fitGymCurrentStatus();
+ const count=Object.values(status).filter(v=>v==='si').length;
+ const sections=FIT_GYM_CATEGORIES.map(([title,items],i)=>{
+  const rows=items.map(([id,name])=>{
+   const selected=status[id]||'pendiente';
+   return '<div style="border-top:1px solid #e2eceb;padding:10px 0;display:flex;align-items:center;gap:12px">'+fitGymPhotoMarkup(id,name)+
+    '<div style="flex:1;min-width:0"><b style="font-size:13px;display:block;line-height:1.3;margin-bottom:7px">'+esc(name)+'</b>'+
+    '<select aria-label="Disponibilidad de '+esc(name)+'" name="machine_'+id+'" style="width:100%;padding:8px;font-size:12px" onchange="fitGymUpdateCount(this.form)">'+
+    '<option value="pendiente"'+(selected==='pendiente'?' selected':'')+'>Por confirmar</option>'+
+    '<option value="si"'+(selected==='si'?' selected':'')+'>Sí, la tenemos</option>'+
+    '<option value="no"'+(selected==='no'?' selected':'')+'>No la tenemos</option></select></div></div>';
+  }).join('');
+  return '<details '+(i===0?'open':'')+' style="margin:6px 0" ontoggle="if(this.open)fitLoadGymPhotoGroup(this)"><summary style="padding:11px 0;font-weight:700">'+esc(title)+' ('+items.length+')</summary>'+rows+'</details>';
+ }).join('');
+ modal('Mi gimnasio · Fotos de referencia',
+ '<p class="muted small">Fotos orientativas para reconocer el tipo de máquina, no el modelo exacto de tu gimnasio. Se obtienen de Wikimedia Commons; cada foto tiene enlace a sus créditos y licencia. Algunas necesitan conexión y pueden no estar disponibles.</p>'+
+ '<form onsubmit="fitSaveGymInventory(event)"><div class="info" id="fitGymCounter">'+count+' máquinas confirmadas · '+FIT_GYM_ALL.length+' opciones para revisar</div>'+
+ sections+'<div class="actions"><button type="submit" class="btn">Guardar inventario</button></div></form>');
+ const first=document.querySelector('#modal details[open]');if(first)fitLoadGymPhotoGroup(first);
+};
+async function fitFetchCommonsPhoto(node){
+ const query=node.dataset.search,link=node.closest('a');
+ if(!query||!link)return;
+ node.dataset.search='';
+ // Limit queries to Commons and avoid downloading entire photographs to the app.
+ const api=new URL('https://commons.wikimedia.org/w/api.php');
+ api.searchParams.set('action','query');api.searchParams.set('generator','search');
+ api.searchParams.set('gsrsearch','filetype:bitmap '+query);api.searchParams.set('gsrnamespace','6');
+ api.searchParams.set('gsrlimit','3');api.searchParams.set('prop','imageinfo');
+ api.searchParams.set('iiprop','url');api.searchParams.set('iiurlwidth','200');
+ api.searchParams.set('format','json');api.searchParams.set('origin','*');
+ try{
+  const response=await fetch(api.toString(),{credentials:'omit'});
+  if(!response.ok)throw Error('commons');
+  const data=await response.json();
+  const results=Object.values(data.query?.pages||{}).filter(x=>x.imageinfo?.[0]?.thumburl);
+  const selected=results.find(x=>/\.(jpe?g|png|webp)$/i.test(x.title))||results[0];
+  if(!selected)throw Error('no result');
+  const info=selected.imageinfo[0],url=info.thumburl;
+  if(!url.startsWith('https://upload.wikimedia.org/'))throw Error('untrusted image');
+  const photo=document.createElement('img');photo.src=url;photo.alt='Foto orientativa: '+query;
+  photo.loading='lazy';photo.decoding='async';photo.style.cssText='width:92px;height:76px;object-fit:contain;background:#f0f3f5;border-radius:9px';
+  photo.onerror=()=>{photo.remove();node.style.display='grid'};
+  node.replaceWith(photo);
+  link.href=info.descriptionurl||fitCommonsFilePage(selected.title.replace(/^File:/,''));
+  link.closest('div')?.querySelectorAll('a').forEach(a=>a.href=link.href);
+ }catch(e){node.textContent='Ver fotos';node.style.display='grid'}
+}
+function fitLoadGymPhotoGroup(section){
+ const nodes=[...section.querySelectorAll('.fitGymRemotePhoto[data-search]:not([data-search=""])')];
+ // Request in small batches to limit traffic and respect Commons.
+ for(let i=0;i<nodes.length;i+=3){
+  const current=nodes.slice(i,i+3);
+  setTimeout(()=>current.forEach(fitFetchCommonsPhoto),i*280);
+ }
+}
