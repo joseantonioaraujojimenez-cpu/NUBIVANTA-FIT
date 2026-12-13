@@ -165,7 +165,7 @@ function fitMusclePickerHtml(day,type,selected){
   const checked=chosen.includes(id)?'checked':'';
   return '<label class="inlinecheck" data-fit-muscle-kind="'+kind+'" style="font-weight:500;'+(kind===type?'':'display:none;')+'"><input type="checkbox" name="muscle_'+day+'" value="'+id+'" '+checked+'> '+esc(label)+'</label>';
  })).join('');
- return '<div id="fitMuscle_'+day+'" class="fit-muscle-picker" style="margin-top:8px;'+(visible?'':'display:none;')+'"><label>Grupos musculares que quieres trabajar</label><div class="taggrid" onchange="fitRefreshMuscleAdvice('+day+')">'+parts+'</div><div class="fit-muscle-advice" id="fitMuscleAdvice_'+day+'"><div class="muted small">Elige un grupo para ver combinaciones recomendadas.</div></div></div>';
+ return '<div id="fitMuscle_'+day+'" class="fit-muscle-picker" style="margin-top:8px;'+(visible?'':'display:none;')+'"><label>Músculo principal</label><select name="primary_'+day+'" onchange="fitSelectPrimaryMuscle('+day+')">'+Object.entries(FIT_MUSCLES).flatMap(([kind,groups])=>groups.map(([id,label])=>'<option data-kind="'+kind+'" value="'+id+'" '+(chosen[0]===id?'selected':'')+'>'+esc(label)+'</option>')).join('')+'</select><label>Grupos musculares que quieres trabajar</label><div class="taggrid" onchange="fitRefreshMuscleAdvice('+day+')">'+parts+'</div><div class="fit-muscle-advice" id="fitMuscleAdvice_'+day+'"><div class="muted small">Elige un grupo para ver combinaciones recomendadas.</div></div></div>';
 }
 function fitToggleMusclePicker(day){
  const type=document.querySelector('[name="type_'+day+'"]').value,panel=document.getElementById('fitMuscle_'+day);
@@ -174,6 +174,8 @@ function fitToggleMusclePicker(day){
  panel.querySelectorAll('[data-fit-muscle-kind]').forEach(label=>{
   label.style.display=label.dataset.fitMuscleKind===type?'inline-flex':'none';
  });
+ const prime=document.querySelector('[name="primary_'+day+'"]');
+ if(prime){[...prime.options].forEach(o=>{o.hidden=o.dataset.kind!==type});const first=[...prime.options].find(o=>o.dataset.kind===type);if(first&&prime.selectedOptions[0]?.dataset.kind!==type)prime.value=first.value}
  fitRefreshMuscleAdvice(day);
 }
 
@@ -219,7 +221,10 @@ function fitCurrentPrimary(day){
  const type=document.querySelector('[name="type_'+day+'"]')?.value;
  const panel=document.getElementById('fitMuscle_'+day);
  const selected=[...(panel?.querySelectorAll('input[type="checkbox"]:checked')||[])].filter(x=>(FIT_MUSCLES[type]||[]).some(a=>a[0]===x.value)).map(x=>x.value);
- return {type,selected};
+ const primaryInput=document.querySelector('[name="primary_'+day+'"]');
+ const chosen=primaryInput?.value;
+ const primary=selected.includes(chosen)?chosen:selected[0];
+ return {type,selected:primary?[primary,...selected.filter(x=>x!==primary)]:[]};
 }
 function fitRefreshMuscleAdvice(day){
  const {type,selected}=fitCurrentPrimary(day),panel=document.getElementById('fitMuscleAdvice_'+day);
@@ -247,5 +252,17 @@ function fitApplyMuscleSuggestion(day){
 const fitEarlierMuscleEditor=fitOpenCustomWeek;
 fitOpenCustomWeek=function(){
  fitEarlierMuscleEditor();
- FIT_CUSTOM_DAYS.forEach(([,day])=>fitRefreshMuscleAdvice(day));
+ FIT_CUSTOM_DAYS.forEach(([,day])=>{
+  const type=document.querySelector('[name="type_'+day+'"]')?.value,sel=document.querySelector('[name="primary_'+day+'"]');
+  if(sel){[...sel.options].forEach(o=>{o.hidden=o.dataset.kind!==type});const first=[...sel.options].find(o=>o.dataset.kind===type);if(first&&sel.selectedOptions[0]?.dataset.kind!==type)sel.value=first.value}
+  fitRefreshMuscleAdvice(day);
+ });
 };
+
+function fitSelectPrimaryMuscle(day){
+ const panel=document.getElementById('fitMuscle_'+day),sel=panel?.querySelector('[name="primary_'+day+'"]');
+ if(!sel)return;
+ const box=[...panel.querySelectorAll('input[type="checkbox"]')].find(x=>x.value===sel.value);
+ if(box)box.checked=true;
+ fitRefreshMuscleAdvice(day);
+}
