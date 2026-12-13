@@ -241,3 +241,123 @@ fitBuildMuscleExercises=function(pref,date){
  }
  return out;
 };
+
+
+/* Diversidad de movimientos y orden editable en sesiones de fuerza. */
+function fitExercisePattern(ex){
+ const k=String(ex.key||'').toLowerCase(),n=String(ex.name||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const groups=[
+ ['squat','squat|chair|press|hack|smithsquat|sentadilla|prensa'],
+ ['unilateral-knee','split|lunge|zancada|sentadilla dividida'],
+ ['knee-extension','quadext|extension de cuadriceps'],
+ ['hip-hinge','hinge|bhinge|pullthrough|peso muerto|pull-through'],
+ ['knee-flexion','curl|seatedcurl|lyingcurl|singlecurl|femoral'],
+ ['hip-thrust','bridge|gthrust|hipmachine|puente de gluteos|hip thrust'],
+ ['hip-extension','kickback|patada de gluteo'],
+ ['calf','calf|gemelos|pantorrilla'],
+ ['hip-adduction','adductor|adduct|aduccion|aductores'],
+ ['hip-abduction','abductor|abduct|abduccion|abductores'],
+ ['horizontal-press','bench|machine|push|inclinemachine|inclinedb|flexiones|press de pecho|press inclinado'],
+ ['chest-fly','fly|aperturas|pec-deck'],
+ ['horizontal-row','dbrow|cable|band|chestrow|singlecable|remo'],
+ ['vertical-pull','pull|pulldown|dominada|jalon'],
+ ['shoulder-press','shpress|dbshoulder|press militar|press de hombros'],
+ ['lateral-raise','lateral|raise|elevaciones laterales'],
+ ['rear-delt','reardelt|facepull|pajaros|face pull'],
+ ['bicep-curl','bcurl|dcurl|isocurl|hammercurl|preacher|biceps|curl martillo|curl predicador'],
+ ['tricep-extension','tpush|tdumb|rope|overhead|triceps|extension de triceps'],
+ ['core-stability','plank|dead|bird|plancha|dead bug|bird dog'],
+ ['core-flexion','crunch|abdominal'],
+ ['core-rotation','pallof']
+ ];
+ for(const [family,candidates] of groups){
+  if(candidates.split('|').some(word=>k===word||n.includes(word)))return family;
+ }
+ return k||n;
+}
+function fitExerciseOrderScore(ex){
+ const family=fitExercisePattern(ex);
+ const priority={
+ squat:10,'horizontal-press':10,'vertical-pull':13,'horizontal-row':14,'shoulder-press':15,
+ 'hip-hinge':18,'unilateral-knee':22,'hip-thrust':25,'knee-flexion':38,'knee-extension':42,
+ 'chest-fly':45,'lateral-raise':48,'rear-delt':50,'hip-extension':52,
+ 'bicep-curl':56,'tricep-extension':57,calf:62,'hip-adduction':64,'hip-abduction':65,
+ 'core-stability':75,'core-flexion':77,'core-rotation':80
+ };
+ return priority[family]??65;
+}
+function fitUniqueMovements(exercises,keepRecorded=true){
+ const byPattern=new Map();
+ for(const ex of exercises){
+  const pattern=fitExercisePattern(ex),old=byPattern.get(pattern);
+  if(!old){byPattern.set(pattern,ex);continue}
+  const logged=!!(ex.actual||[]).length,previousLogged=!!(old.actual||[]).length;
+  if(keepRecorded&&logged&&previousLogged){byPattern.set(pattern+'#'+ex.id,ex);continue}
+  if(logged&&!previousLogged)byPattern.set(pattern,ex);
+ }
+ return [...byPattern.values()];
+}
+function fitRecommendedOrder(exercises){
+ return exercises.map((e,i)=>({e,i})).sort((a,b)=>fitExerciseOrderScore(a.e)-fitExerciseOrderScore(b.e)||a.i-b.i).map(x=>x.e);
+}
+function fitFillDistinctExercises(w,target,allowedGroups){
+ const used=new Set((w.exercises||[]).map(fitExercisePattern)),groups=allowedGroups||[];
+ let rounds=0;
+ while(w.exercises.length<target&&rounds++<12){
+  let added=false;
+  for(const group of groups){
+   if(w.exercises.length>=target)break;
+   const opts=fitDetailedOptions(group,w.place);
+   const item=opts.find(o=>!used.has(fitExercisePattern({key:o[0],name:o[1]})));
+   if(!item)continue;
+   const ex=fitExerciseCatalogItem(group,item[0],w.place,2,12);
+   if(ex){w.exercises.push(ex);used.add(fitExercisePattern(ex));added=true}
+  }
+  if(!added)break;
+ }
+ return w;
+}
+function fitTargetExerciseCount(min){return min>=75?10:min>=60?8:min>=40?7:min>=30?5:3}
+fitMoreExercises=function(w){
+ if(!['piernas','torso','cuerpo','fuerza','funcional'].includes(w.type))return;
+ w.exercises=fitUniqueMovements(w.exercises);
+ const selected=w.muscleGroups?.length?w.muscleGroups:
+ w.type==='piernas'?['cuadriceps','isquios','gluteos','gemelos','abductores','aductores']:
+ w.type==='torso'?['pecho','espalda','hombros','biceps','triceps','core']:
+ ['cuadriceps','pecho','espalda','isquios','hombros','core','gluteos','triceps'];
+ fitFillDistinctExercises(w,fitTargetExerciseCount(w.minutes),selected);
+ w.exercises=fitRecommendedOrder(w.exercises);
+};
+fitBuildMuscleExercises=function(pref,date){
+ const selected=[...new Set((pref.muscles||[]).filter(g=>(FIT_MUSCLES[pref.type]||[]).some(a=>a[0]===g)))];
+ if(!selected.length)return [];
+ const w={type:pref.type,minutes:pref.minutes||45,place:pref.place||p().location,muscleGroups:selected,exercises:[]};
+ const rotated=[...selected]; // The muscle marked first remains the first group considered.
+ fitFillDistinctExercises(w,fitTargetExerciseCount(w.minutes),rotated);
+ return fitRecommendedOrder(w.exercises);
+};
+function fitMoveExercise(wid,eid,delta){
+ const w=own(state.plans).find(x=>x.id===wid);
+ if(!w||w.completed)return;
+ const from=w.exercises.findIndex(e=>e.id===eid),to=from+delta;
+ if(from<0||to<0||to>=w.exercises.length)return;
+ [w.exercises[from],w.exercises[to]]=[w.exercises[to],w.exercises[from]];
+ if(!save()){[w.exercises[from],w.exercises[to]]=[w.exercises[to],w.exercises[from]];return}
+ fitEditExerciseList(wid);
+}
+function fitSortExercises(wid){
+ const w=own(state.plans).find(x=>x.id===wid);if(!w||w.completed)return;
+ const old=w.exercises.slice();
+ w.exercises=fitRecommendedOrder(w.exercises);
+ if(!save()){w.exercises=old;return}
+ fitEditExerciseList(wid);toast('Ejercicios ordenados de compuestos a accesorios');
+}
+function fitCleanDuplicateExercises(wid){
+ const w=own(state.plans).find(x=>x.id===wid);if(!w||w.completed)return;
+ const old=w.exercises.slice(),clean=fitUniqueMovements(old,true),count=old.length-clean.length;
+ if(!count){toast('No hay movimientos repetidos');return}
+ if(!confirm('¿Quitar '+count+' ejercicios repetidos sin series guardadas? Se conservarán los ejercicios que ya tengan series.'))return;
+ w.exercises=fitRecommendedOrder(clean);
+ if(!save()){w.exercises=old;return}
+ fitEditExerciseList(wid);toast(count+' ejercicios repetidos eliminados');
+}
