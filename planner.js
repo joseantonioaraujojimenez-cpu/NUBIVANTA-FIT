@@ -105,6 +105,7 @@ const exercises={
  lunge:['Zancada atrás con apoyo','zancada','Con una mano apoyada si hace falta, da un paso atrás, baja en línea y empuja desde el pie delantero.',''],
  calf:['Elevación de gemelos','gemelos','Sujétate si lo necesitas. Sube sobre la punta de los pies, pausa y baja lentamente.',''],
  push:['Flexiones inclinadas','flexion','Manos en superficie estable; baja el pecho manteniendo el cuerpo alineado. Elige una altura que permita control.',''],
+ benchbar:['Press de banca con barra','press','Ajusta los soportes del banco y utiliza topes de seguridad o un compañero para cargas exigentes. Apoya pies, glúteos y parte alta de la espalda; baja la barra al pecho con control y empuja sin rebotes.','barra'],
  bench:['Press con mancuernas','press','Apoya los pies. Baja las mancuernas con control, con los codos algo por debajo de la línea de los hombros.','mancuernas'],
  machine:['Press de pecho en máquina','press','Regula el asiento hasta alinear las empuñaduras con el pecho. Empuja sin elevar los hombros.','gimnasio'],
  dbrow:['Remo con mancuerna a una mano','remo','Apoya una mano, mantén el tronco estable y acerca el codo hacia la cadera sin girar.','mancuernas'],
@@ -129,13 +130,13 @@ function available(p,id){
  if(req==='gomas')return /goma|banda/.test(eq);
  return new RegExp(req).test(eq)||(location(p)==='gimnasio'&&!eq);
 }
-const pattern={squat:'rodilla',chair:'rodilla',press:'rodilla',hinge:'bisagra',bhinge:'bisagra',bridge:'bisagra',lunge:'unilateral',calf:'pantorrilla',push:'empuje',bench:'empuje',machine:'empuje',dbrow:'tiron',cable:'tiron',band:'tiron',prone:'tiron',pull:'vertical',curl:'femoral',plank:'core',dead:'core',bird:'core',balance:'equilibrio',ankle:'movilidad',hip:'movilidad',thorax:'movilidad'};
+const pattern={squat:'rodilla',chair:'rodilla',press:'rodilla',hinge:'bisagra',bhinge:'bisagra',bridge:'bisagra',lunge:'unilateral',calf:'pantorrilla',push:'empuje',bench:'empuje',benchbar:'empuje',machine:'empuje',dbrow:'tiron',cable:'tiron',band:'tiron',prone:'tiron',pull:'vertical',curl:'femoral',plank:'core',dead:'core',bird:'core',balance:'equilibrio',ankle:'movilidad',hip:'movilidad',thorax:'movilidad'};
 const restricted=p=>Boolean(String(p.restrictions||'').trim())&&!p.cleared;
 function exercise(p,id,short=false){const e=exercises[id];const sec=['plank','balance'].includes(id);let sets=short||p.level==='principiante'?2:3;
  return {key:id,name:e[0],video:e[1],how:e[2],sets,reps:sec?25:pattern[id]==='movilidad'?8:pattern[id]==='rodilla'?8:10,rest:['rodilla','bisagra'].includes(pattern[id])?90:60,unit:sec?'s':'reps',actual:[]};
 }
 function alternatives(p,id){return Object.keys(exercises).filter(k=>k!==id&&pattern[k]===pattern[id]&&available(p,k));}
-function upper(p){return ['machine','bench','push'].find(x=>available(p,x));}
+function upper(p){return ['benchbar','bench','machine','push'].find(x=>available(p,x));}
 function row(p){return ['cable','dbrow','band','prone'].find(x=>available(p,x));}
 function strength(p,type,min,i){
  const squat=(i%2?['squat','press','chair']:['press','squat','chair']).find(x=>available(p,x));
