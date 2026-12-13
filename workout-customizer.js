@@ -48,8 +48,8 @@ planSession=function(date,type,minutes,place){
 function fitEditExerciseList(wid){
  const w=own(state.plans).find(x=>x.id===wid);if(!w||w.completed){toast('Esta sesión está finalizada');return}
  const groupOptions=Object.entries(FIT_MUSCLES).flatMap(([,a])=>a).map(([v,n])=>'<option value="'+v+'">'+esc(n)+'</option>').join('');
- const rows=(w.exercises||[]).map((e,i)=>'<div class="between" style="padding:8px 0;border-bottom:1px solid #e5eeee"><div><b>'+esc(e.name)+'</b><div class="muted small">'+e.sets+' series × '+e.reps+' · '+((e.actual||[]).length?'Con series registradas':'Sin empezar')+'</div></div><div class="actions"><button type="button" class="btn secondary tiny" onclick="fitReplaceExerciseMenu(\''+wid+'\',\''+e.id+'\')">Alternativas</button><button type="button" class="btn ghost tiny" onclick="fitRemoveExercise(\''+wid+'\',\''+e.id+'\')">Quitar</button></div></div>').join('');
- modal('Ejercicios · '+esc(w.title),'<p class="muted small">Puedes elegir más ejercicios, cambiar uno por otro del mismo grupo o eliminar los que no hayas empezado. Se conservan las series registradas.</p><div class="card">'+rows+'</div><label>Grupo muscular del nuevo ejercicio</label><select id="fitAddGroup" onchange="fitShowExerciseChoices(\''+wid+'\')">'+groupOptions+'</select><label>Ejercicio disponible</label><select id="fitAddChoice"></select><div class="formgrid"><div><label>Series</label><input id="fitAddSets" type="number" min="1" max="8" value="3"></div><div><label>Repeticiones</label><input id="fitAddReps" type="number" min="1" max="100" value="10"></div></div><div class="actions"><button type="button" class="btn" onclick="fitAddExercise(\''+wid+'\')">+ Añadir ejercicio</button><button type="button" class="btn secondary" onclick="openWorkout(\''+wid+'\')">Volver a entrenar</button></div>');
+ const rows=(w.exercises||[]).map((e,i)=>'<div class="between" style="padding:8px 0;border-bottom:1px solid #e5eeee"><div><b>'+esc(e.name)+'</b><div class="muted small">'+e.sets+' series × '+e.reps+' · '+((e.actual||[]).length?'Con series registradas':'Sin empezar')+'</div></div><div class="actions"><button type="button" class="btn ghost tiny" aria-label="Subir ejercicio" onclick="fitMoveExercise(\''+wid+'\',\''+e.id+'\',-1)" '+(i===0?'disabled':'')+'>↑ Subir</button><button type="button" class="btn ghost tiny" aria-label="Bajar ejercicio" onclick="fitMoveExercise(\''+wid+'\',\''+e.id+'\',1)" '+(i===w.exercises.length-1?'disabled':'')+'>↓ Bajar</button><button type="button" class="btn secondary tiny" onclick="fitReplaceExerciseMenu(\''+wid+'\',\''+e.id+'\')">Alternativas</button><button type="button" class="btn ghost tiny" onclick="fitRemoveExercise(\''+wid+'\',\''+e.id+'\')">Quitar</button></div></div>').join('');
+ modal('Ejercicios · '+esc(w.title),'<p class="muted small">Puedes elegir más ejercicios, cambiar uno por otro del mismo grupo o eliminar los que no hayas empezado. Se conservan las series registradas.</p><div class="actions"><button type="button" class="btn secondary" onclick="fitSortExercises(\''+wid+'\')">Orden recomendado</button><button type="button" class="btn ghost" onclick="fitCleanDuplicateExercises(\''+wid+'\')">Quitar repetidos</button></div><div class="card">'+rows+'</div><label>Grupo muscular del nuevo ejercicio</label><select id="fitAddGroup" onchange="fitShowExerciseChoices(\''+wid+'\')">'+groupOptions+'</select><label>Ejercicio disponible</label><select id="fitAddChoice"></select><div class="formgrid"><div><label>Series</label><input id="fitAddSets" type="number" min="1" max="8" value="3"></div><div><label>Repeticiones</label><input id="fitAddReps" type="number" min="1" max="100" value="10"></div></div><div class="actions"><button type="button" class="btn" onclick="fitAddExercise(\''+wid+'\')">+ Añadir ejercicio</button><button type="button" class="btn secondary" onclick="openWorkout(\''+wid+'\')">Volver a entrenar</button></div>');
  fitShowExerciseChoices(wid);
 }
 function fitShowExerciseChoices(wid){
@@ -66,7 +66,7 @@ function fitAddExercise(wid){
  const sets=Number(document.querySelector('#fitAddSets')?.value),reps=Number(document.querySelector('#fitAddReps')?.value);
  const ex=fitExerciseCatalogItem(group,key,w.place,sets,reps);
  if(!ex){toast('No se pudo crear el ejercicio');return}
- if(w.exercises.some(e=>e.key===key)){toast('Ese ejercicio ya está en la sesión');return}
+ if(w.exercises.some(e=>fitExercisePattern(e)===fitExercisePattern(ex))){toast('Ya hay un ejercicio del mismo movimiento. Usa Alternativas para sustituirlo.');return}
  w.exercises.push(ex);
  if(save()){fitEditExerciseList(wid);toast('Ejercicio añadido')}
  else w.exercises.pop();
@@ -85,7 +85,7 @@ function fitReplaceExerciseMenu(wid,eid){
  if((e.actual||[]).length){toast('Ese ejercicio tiene series guardadas y no se puede sustituir');return}
  const group=fitMuscleGroupForExercise(e);
  if(!group){toast('No se puede identificar el grupo. Usa Añadir ejercicio para escoger uno.');fitEditExerciseList(wid);return}
- const options=fitDetailedOptions(group,w.place).filter(row=>row[0]!==e.key&&!w.exercises.some(z=>z.key===row[0]));
+ const options=fitDetailedOptions(group,w.place).filter(row=>row[0]!==e.key&&!w.exercises.some(z=>z.key===row[0])&&!w.exercises.some(z=>z.id!==eid&&fitExercisePattern(z)===fitExercisePattern({key:row[0],name:row[1]})));
  modal('Ejercicios equivalentes','<p>Original: <b>'+esc(e.name)+'</b></p><p class="muted small">Alternativas del mismo grupo muscular compatibles con el lugar y material seleccionado.</p>'+
  (options.length?options.map(([id,name])=>'<button class="pill" style="display:block;text-align:left;width:100%;margin:7px 0" onclick="fitSwapEquivalent(\''+wid+'\',\''+eid+'\',\''+id+'\')">'+esc(name)+'</button>').join(''):'<p class="muted">No hay otras opciones disponibles con este material.</p>')+
  '<button class="btn secondary" onclick="fitEditExerciseList(\''+wid+'\')">Volver</button>');
@@ -95,6 +95,7 @@ function fitSwapEquivalent(wid,eid,key){
  const before=w.exercises[index],group=fitMuscleGroupForExercise(before);
  if((before.actual||[]).length)return;
  const ex=fitExerciseCatalogItem(group,key,w.place,before.sets,before.reps);if(!ex)return;
+ if(w.exercises.some(z=>z.id!==eid&&fitExercisePattern(z)===fitExercisePattern(ex))){toast('Ya tienes ese movimiento en la sesión');return}
  w.exercises[index]=ex;
  if(!save()){w.exercises[index]=before;return}
  fitEditExerciseList(wid);toast('Ejercicio sustituido');
