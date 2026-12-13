@@ -247,8 +247,8 @@ fitBuildMuscleExercises=function(pref,date){
 function fitExercisePattern(ex){
  const k=String(ex.key||'').toLowerCase(),n=String(ex.name||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const groups=[
- ['squat','squat|chair|press|hack|smithsquat|sentadilla|prensa'],
  ['unilateral-knee','split|lunge|zancada|sentadilla dividida'],
+ ['squat','squat|chair|press|hack|smithsquat|sentadilla|prensa'],
  ['knee-extension','quadext|extension de cuadriceps'],
  ['hip-hinge','hinge|bhinge|pullthrough|peso muerto|pull-through'],
  ['knee-flexion','curl|seatedcurl|lyingcurl|singlecurl|femoral'],
