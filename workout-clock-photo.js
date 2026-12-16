@@ -40,9 +40,12 @@ function fitRestRemaining(){
  return rest?Math.max(0,Math.ceil((Number(rest.endsAt)-Date.now())/1000)):0;
 }
 function fitClockSync(){
- const now=Date.now(),w=own(state.plans).find(x=>x.id===p().fitActiveWorkoutId);
- const elapsed=w?.startedAt&&!w.completed?Math.round((now-new Date(w.startedAt).getTime())/1000):0;
- document.querySelectorAll('[data-fit-elapsed]').forEach(x=>{x.textContent=fitClockFormat(elapsed)});
+ const now=Date.now();
+ document.querySelectorAll('[data-fit-elapsed]').forEach(x=>{
+  const w=own(state.plans).find(z=>z.id===x.dataset.wid);
+  const elapsed=w?.startedAt?Math.round((now-new Date(w.startedAt).getTime())/1000):0;
+  x.textContent=fitClockFormat(w?.completed?(Number(w.elapsedMinutes)||Number(w.minutes)||0)*60:elapsed);
+ });
  const rest=fitRestInfo(),display=document.getElementById('timerDisplay');
  if(display&&rest)display.textContent=fitClockFormat(fitRestRemaining());
  if(rest&&rest.endsAt<=now&&!rest.notified&&!document.hidden){
@@ -93,7 +96,7 @@ openWorkout=function(wid){
  // Explicitly starting avoids starting the clock when merely inspecting a plan.
  const top=document.createElement('div');top.className='card';
  top.innerHTML='<div class="between"><div><b>Tiempo de entrenamiento</b>'+
-  '<div style="font-size:27px;font-weight:750;font-variant-numeric:tabular-nums" data-fit-elapsed>'+
+  '<div style="font-size:27px;font-weight:750;font-variant-numeric:tabular-nums" data-fit-elapsed data-wid="'+wid+'">'+
   fitClockFormat(w.startedAt?(Date.now()-new Date(w.startedAt).getTime())/1000:0)+'</div></div>'+
   (w.startedAt?'<span class="tag">Iniciado</span>':('<button class="btn" type="button" onclick="fitStartSession(\''+wid+'\')">▶ Iniciar entreno</button>'))+'</div>'+
   '<div class="muted small">El tiempo sigue contando por fecha y hora aunque salgas de la aplicación. Al finalizar se guarda el tiempo real.</div>';
@@ -105,6 +108,9 @@ openWorkout=function(wid){
   timer.after(help);
   const restStatus=document.createElement('div');restStatus.id='fitRestStatus';restStatus.className='muted small';
   timer.after(restStatus);
+  const testAudio=document.createElement('button');testAudio.type='button';testAudio.className='btn ghost tiny';
+  testAudio.textContent='Probar pitido';testAudio.onclick=fitRestBeep;
+  restStatus.after(testAudio);
   const oldNotice=document.querySelector('#modal .notice');
   if(oldNotice&&oldNotice.textContent.includes('Los avisos en segundo plano'))oldNotice.remove();
  }
@@ -116,7 +122,7 @@ openWorkout=function(wid){
   wrapper.style.padding='9px';wrapper.style.marginTop='9px';
   const picture=photo?'<img alt="Tu máquina: '+esc(e.name)+'" src="'+photo+'" style="max-width:180px;width:100%;height:auto;border-radius:9px;display:block;margin-bottom:8px">':'<div class="muted small">Sin foto de esta máquina todavía.</div>';
   wrapper.innerHTML='<b>Mi foto del ejercicio</b>'+picture+
-   (!w.completed?'<label class="small">Añadir o cambiar foto de la máquina<input type="file" accept="image/*" capture="environment" onchange="fitSaveExercisePhoto(event,\''+wid+'\',\''+e.id+'\')"></label>':'')+
+   (!w.completed?'<label class="small">Añadir o cambiar foto de la máquina<input type="file" accept="image/*" onchange="fitSaveExercisePhoto(event,\''+wid+'\',\''+e.id+'\')"></label>':'')+
    (photo?'<button class="btn ghost tiny" onclick="fitShowExercisePhoto(\''+wid+'\',\''+e.id+'\')">Ver foto ampliada</button>':'');
   el.appendChild(wrapper);
  });
