@@ -176,3 +176,155 @@ document.addEventListener('visibilitychange',()=>{
  }
 });
 window.addEventListener('pageshow',fitClockSync);
+
+
+/* Confirmación de inicio y salida segura de una sesión activa.
+   Al cerrar Safari no se pueden mostrar botones propios de manera fiable;
+   el estado queda guardado y se ofrece recuperar la sesión al volver. */
+let fitExitDialogOpen=false,fitExitAction=null,fitExitBypass=false,fitResumeDialogSeen=false;
+function fitCurrentActiveWorkout(){
+ const id=p().fitActiveWorkoutId;
+ return own(state.plans).find(w=>w.id===id&&!w.completed&&w.startedAt)||null;
+}
+const fitEarlierStartSession=fitStartSession;
+fitStartSession=function(wid){
+ const w=own(state.plans).find(x=>x.id===wid);
+ if(!w||w.completed)return;
+ if(w.startedAt){openWorkout(wid);return}
+ const other=fitCurrentActiveWorkout();
+ if(other&&other.id!==wid){
+  fitShowLeaveSession({kind:'start',wid});return;
+ }
+ if(!confirm('¿Iniciar entreno «'+w.title+'»? El cronómetro empezará ahora.'))return;
+ // Guardar el estado inicial de las series por si se descarta después.
+ w.fitInitialActual=Object.fromEntries((w.exercises||[]).map(e=>[e.id,(e.actual||[]).length]));
+ const result=fitEarlierStartSession(wid);
+ if(!w.startedAt)delete w.fitInitialActual;
+ return result;
+};
+function fitExitSessionClose(){
+ const w=fitCurrentActiveWorkout();
+ const modalWorkout=document.getElementById('exerciseBlocks');
+ if(w&&modalWorkout&&!fitExitBypass){fitShowLeaveSession({kind:'close'});return true;}
+ return false;
+}
+const fitOldCloseModal=closeModal;
+closeModal=function(){
+ if(fitExitSessionClose())return;
+ fitOldCloseModal();
+};
+const fitOldGo=go;
+go=function(next){
+ const w=fitCurrentActiveWorkout();
+ if(w&&!fitExitBypass&&next!==view){
+  fitShowLeaveSession({kind:'navigation',next});return;
+ }
+ fitOldGo(next);
+};
+function fitShowLeaveSession(action={kind:'close'}){
+ const w=fitCurrentActiveWorkout();
+ if(!w){fitExitDialogOpen=false;return}
+ fitExitAction=action;
+ fitExitDialogOpen=true;
+ const mins=Math.max(1,Math.ceil((Date.now()-new Date(w.startedAt).getTime())/60000));
+ modal('Entrenamiento en curso',
+  '<p>Has iniciado <b>'+esc(w.title)+'</b> y llevas <b>'+fitClockFormat((Date.now()-new Date(w.startedAt).getTime())/1000)+'</b>.</p>'+
+  '<p>¿Qué quieres hacer con el entrenamiento?</p>'+
+  '<div class="actions" style="display:grid;grid-template-columns:1fr;gap:8px">'+
+  '<button class="btn" type="button" onclick="fitExitSaveForm()">Finalizar entreno y guardar</button>'+
+  '<button class="btn secondary" type="button" onclick="fitExitResume()">Seguir entrenando</button>'+
+  '<button class="btn ghost" type="button" onclick="fitExitDiscardConfirm()">Descartar entrenamiento</button></div>'+
+  '<p class="muted small">Si cierras el navegador o bloqueas el iPhone, la sesión seguirá guardada como activa hasta que decidas finalizarla o descartarla.</p>');
+}
+function fitExitSaveForm(){
+ const w=fitCurrentActiveWorkout();
+ if(!w)return;
+ const minutes=Math.max(1,Math.ceil((Date.now()-new Date(w.startedAt).getTime())/60000));
+ modal('Finalizar y guardar · '+esc(w.title),
+  '<form onsubmit="fitExitSave(event,\''+w.id+'\')">'+
+  '<label>Tiempo real (min)<input type="number" name="minutes" min="1" max="1440" value="'+minutes+'" required></label>'+
+  '<label>Intensidad<select name="intensity"><option value="suave">Suave</option><option value="moderada" selected>Moderada</option><option value="alta">Alta</option></select></label>'+
+  '<label>Calorías activas medidas (opcional)<input type="number" name="kcal" min="0" max="5000" placeholder="Vacío = estimación"></label>'+
+  '<label>Notas<textarea name="notes" placeholder="Sensaciones, molestias, cambios…"></textarea></label>'+
+  '<div class="actions"><button class="btn" type="submit">Guardar y finalizar</button><button class="btn secondary" type="button" onclick="fitShowLeaveSession(fitExitAction)">Volver</button></div></form>');
+}
+function fitExitSave(ev,wid){
+ ev.preventDefault();
+ const w=fitCurrentActiveWorkout();
+ if(!w||w.id!==wid)return;
+ const previous=fitExitAction;
+ fitExitBypass=true;
+ try{
+  finishWorkout(ev,wid);
+  if(w.completed){fitExitDialogOpen=false;fitExitAction=null;fitResumeDialogSeen=false;
+   if(previous?.kind==='navigation')fitOldGo(previous.next);
+   else if(previous?.kind==='start')fitStartSession(previous.wid);
+  }
+ }finally{fitExitBypass=false}
+}
+function fitExitResume(){
+ const w=fitCurrentActiveWorkout(),previous=fitExitAction;
+ fitExitDialogOpen=false;fitExitAction=null;fitResumeDialogSeen=true;
+ if(w)openWorkout(w.id);
+}
+function fitExitDiscardConfirm(){
+ const w=fitCurrentActiveWorkout();
+ if(!w)return;
+ modal('Descartar entreno',
+  '<p>¿Seguro que quieres descartar <b>'+esc(w.title)+'</b>?</p>'+
+  '<p class="muted small">Se eliminarán las series anotadas durante esta sesión y el tiempo registrado. Se conserva la planificación y las fotografías de los ejercicios.</p>'+
+  '<div class="actions"><button type="button" class="btn ghost" onclick="fitExitDiscard()">Sí, descartar</button>'+
+  '<button type="button" class="btn secondary" onclick="fitShowLeaveSession(fitExitAction)">No, conservar</button></div>');
+}
+function fitExitDiscard(){
+ const w=fitCurrentActiveWorkout();
+ if(!w)return;
+ const previous=fitExitAction;
+ const snapshot={
+  startedAt:w.startedAt,timeStartedByUser:w.timeStartedByUser,fitInitialActual:w.fitInitialActual,
+  completed:w.completed,active:p().fitActiveWorkoutId,rest:p().fitRestClock,
+  actual:(w.exercises||[]).map(e=>(e.actual||[]).slice())
+ };
+ for(const e of w.exercises||[]){
+  const keep=Number(w.fitInitialActual?.[e.id])||0;
+  e.actual=(e.actual||[]).slice(0,keep);
+ }
+ delete w.startedAt;delete w.timeStartedByUser;delete w.fitInitialActual;
+ delete w.elapsedMinutes;
+ p().fitActiveWorkoutId=null;p().fitRestClock=null;
+ if(!save()){
+  w.startedAt=snapshot.startedAt;w.timeStartedByUser=snapshot.timeStartedByUser;
+  w.fitInitialActual=snapshot.fitInitialActual;w.completed=snapshot.completed;
+  p().fitActiveWorkoutId=snapshot.active;p().fitRestClock=snapshot.rest;
+  (w.exercises||[]).forEach((e,i)=>e.actual=snapshot.actual[i]);
+  return;
+ }
+ fitExitDialogOpen=false;fitExitAction=null;fitResumeDialogSeen=false;
+ fitExitBypass=true;
+ try{
+  fitOldCloseModal();
+  render();toast('Sesión descartada. La planificación se conserva.');
+  if(previous?.kind==='navigation')fitOldGo(previous.next);
+  else if(previous?.kind==='start')fitStartSession(previous.wid);
+ }finally{fitExitBypass=false}
+}
+function fitCheckInterruptedSession(){
+ if(fitExitDialogOpen||document.hidden)return;
+ const w=fitCurrentActiveWorkout();
+ if(!w)return;
+ // No interrumpir una sesión que sigue abierta en el modal.
+ if(document.getElementById('exerciseBlocks'))return;
+ if(!fitResumeDialogSeen){
+  fitResumeDialogSeen=true;
+  fitShowLeaveSession({kind:'recovered'});
+ }
+}
+window.addEventListener('pageshow',()=>setTimeout(fitCheckInterruptedSession,100));
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible')setTimeout(fitCheckInterruptedSession,250);
+});
+window.addEventListener('beforeunload',event=>{
+ if(!fitCurrentActiveWorkout())return;
+ event.preventDefault();
+ event.returnValue='';
+});
