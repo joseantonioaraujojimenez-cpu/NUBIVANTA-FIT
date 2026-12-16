@@ -181,7 +181,7 @@ window.addEventListener('pageshow',fitClockSync);
 /* Confirmación de inicio y salida segura de una sesión activa.
    Al cerrar Safari no se pueden mostrar botones propios de manera fiable;
    el estado queda guardado y se ofrece recuperar la sesión al volver. */
-let fitExitDialogOpen=false,fitExitAction=null,fitExitBypass=false,fitResumeDialogSeen=false;
+let fitExitDialogOpen=false,fitExitAction=null,fitExitBypass=false,fitResumeDialogSeen=false,fitSessionWentBackground=false;
 function fitCurrentActiveWorkout(){
  const id=p().fitActiveWorkoutId;
  return own(state.plans).find(w=>w.id===id&&!w.completed&&w.startedAt)||null;
@@ -308,20 +308,24 @@ function fitExitDiscard(){
   else if(previous?.kind==='start')fitStartSession(previous.wid);
  }finally{fitExitBypass=false}
 }
-function fitCheckInterruptedSession(){
+function fitCheckInterruptedSession(force=false){
  if(fitExitDialogOpen||document.hidden)return;
  const w=fitCurrentActiveWorkout();
  if(!w)return;
  // No interrumpir una sesión que sigue abierta en el modal.
- if(document.getElementById('exerciseBlocks'))return;
- if(!fitResumeDialogSeen){
+ if(!force&&document.getElementById('exerciseBlocks'))return;
+ if(force||!fitResumeDialogSeen){
   fitResumeDialogSeen=true;
   fitShowLeaveSession({kind:'recovered'});
  }
 }
 window.addEventListener('pageshow',()=>setTimeout(fitCheckInterruptedSession,100));
 document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState==='visible')setTimeout(fitCheckInterruptedSession,250);
+ if(document.visibilityState==='hidden')fitSessionWentBackground=Boolean(fitCurrentActiveWorkout());
+ else if(document.visibilityState==='visible'&&fitSessionWentBackground){
+  fitSessionWentBackground=false;
+  setTimeout(()=>fitCheckInterruptedSession(true),350);
+ }
 });
 window.addEventListener('beforeunload',event=>{
  if(!fitCurrentActiveWorkout())return;
