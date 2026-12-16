@@ -45,11 +45,11 @@ function fitClockSync(){
  document.querySelectorAll('[data-fit-elapsed]').forEach(x=>{x.textContent=fitClockFormat(elapsed)});
  const rest=fitRestInfo(),display=document.getElementById('timerDisplay');
  if(display&&rest)display.textContent=fitClockFormat(fitRestRemaining());
- if(rest&&rest.endsAt<=now&&!rest.notified){
+ if(rest&&rest.endsAt<=now&&!rest.notified&&!document.hidden){
   rest.notified=true;
   fitClockAlarmPlayed=rest.id;
   save();
-  if(!document.hidden){fitRestBeep();toast('Descanso terminado · empieza la siguiente serie');}
+  fitRestBeep();toast('Descanso terminado · empieza la siguiente serie');
  }
  const status=document.getElementById('fitRestStatus');
  if(status)status.textContent=rest?(rest.notified?'Descanso terminado':('Descanso: '+fitClockFormat(fitRestRemaining()))):'Sin descanso activo';
