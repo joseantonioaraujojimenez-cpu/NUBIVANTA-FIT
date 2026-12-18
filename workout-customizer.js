@@ -66,7 +66,7 @@ function fitAddExercise(wid){
  const sets=Number(document.querySelector('#fitAddSets')?.value),reps=Number(document.querySelector('#fitAddReps')?.value);
  const ex=fitExerciseCatalogItem(group,key,w.place,sets,reps);
  if(!ex){toast('No se pudo crear el ejercicio');return}
- if(w.exercises.some(e=>fitExercisePattern(e)===fitExercisePattern(ex))){toast('Ya hay un ejercicio del mismo movimiento. Usa Alternativas para sustituirlo.');return}
+ // El usuario decide el volumen: se permiten ejercicios del mismo músculo o patrón.
  w.exercises.push(ex);
  if(save()){fitEditExerciseList(wid);toast('Ejercicio añadido')}
  else w.exercises.pop();
@@ -86,7 +86,7 @@ function fitReplaceExerciseMenu(wid,eid){
  if((e.actual||[]).length){toast('Ese ejercicio tiene series guardadas y no se puede sustituir');return}
  const group=fitMuscleGroupForExercise(e);
  if(!group){toast('No se puede identificar el grupo. Usa Añadir ejercicio para escoger uno.');fitEditExerciseList(wid);return}
- const options=fitDetailedOptions(group,w.place).filter(row=>row[0]!==e.key&&!w.exercises.some(z=>z.key===row[0])&&!w.exercises.some(z=>z.id!==eid&&fitExercisePattern(z)===fitExercisePattern({key:row[0],name:row[1]})));
+ const options=fitDetailedOptions(group,w.place).filter(row=>row[0]!==e.key);
  modal('Ejercicios equivalentes','<p>Original: <b>'+esc(e.name)+'</b></p><p class="muted small">Alternativas del mismo grupo muscular compatibles con el lugar y material seleccionado.</p>'+
  (options.length?options.map(([id,name])=>'<button class="pill" style="display:block;text-align:left;width:100%;margin:7px 0" onclick="fitSwapEquivalent(\''+wid+'\',\''+eid+'\',\''+id+'\')">'+esc(name)+'</button>').join(''):'<p class="muted">No hay otras opciones disponibles con este material.</p>')+
  '<button class="btn secondary" onclick="fitEditExerciseList(\''+wid+'\')">Volver</button>');
