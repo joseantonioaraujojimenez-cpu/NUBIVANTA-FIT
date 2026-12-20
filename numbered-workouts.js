@@ -90,7 +90,7 @@ function fitNumberedPlanner(){
   const w=byNumber.get(s.number),type=w?.type||s.type;
   return '<div class="between" style="border-top:1px solid #e4eeee;gap:10px;padding:12px 0;align-items:flex-start">'+
    '<div style="width:28px;height:28px;display:grid;place-items:center;background:#edf5f5;border-radius:50%;font-weight:750;flex-shrink:0">'+s.number+'</div>'+
-   '<div style="flex:1;min-width:0"><b>Entreno '+s.number+' · '+esc(FIT_SEQUENCE_TYPES[type]||type==='descanso'?'':FIT_SEQUENCE_TYPES[type]||type)+'</b>'+
+   '<div style="flex:1;min-width:0"><b>Entreno '+s.number+' · '+esc(FIT_SEQUENCE_TYPES[type]||(type==='descanso'?'Descanso':type))+'</b>'+
    '<div class="muted small">'+(w?num(w.minutes)+' min · '+esc(w.place||'')+(w.completed?' · Completado':' · Planificado')+
       (w.startedAt?' · Iniciado':''):
       (type==='descanso'?'Descanso / sin sesión':s.minutes+' min sugeridos · '+esc(s.place)))+'</div>'+
@@ -133,7 +133,7 @@ function fitSequenceApply(first=fitSequenceWeekStart()){
  if(Fit.restricted(p()))return toast('No se generará una sesión automática mientras haya restricciones físicas sin revisar.');
  const suggestions=fitRecentSequence(first).suggestions;
  const old=state.plans.slice(),existing=fitSequenceWeekPlans(first);
- const reserved=new Set(existing.map(w=>Number(w.sequenceNumber)).filter(x=>x>=1&&x<=7));
+ const reserved=new Set(existing.map((w,i)=>Number(w.sequenceNumber)||i+1).filter(x=>x>=1&&x<=7));
  let count=0;
  for(const s of suggestions){
   if(s.type==='descanso'||reserved.has(s.number))continue;
