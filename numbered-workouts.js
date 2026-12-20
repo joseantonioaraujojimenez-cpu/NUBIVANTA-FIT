@@ -186,7 +186,7 @@ function fitSequenceApply(first=fitSequenceWeekStart()){
   state.plans.push(w);count++;
  }
  if(!save()){state.plans=old;return}
- closeModal();render();toast(count+' entrenos numerados creados. Se conservan las sesiones anteriores.');
+ selectedDate=first;closeModal();render();toast(count+' entrenos numerados creados. Se conservan las sesiones anteriores.');
 }
 function fitSequenceEditSlot(slot,first=fitSequenceWeekStart()){
  if(!(slot>=1&&slot<=7)||!fitValidISODate(first))return;
@@ -223,7 +223,7 @@ function fitSequenceSaveSlot(ev,slot,first){
   state.plans.push(w);
  }
  if(!save()){state.plans=old;return}
- closeModal();render();toast('Entreno '+slot+' actualizado sin cambiar los registros existentes.');
+ selectedDate=first;closeModal();render();toast('Entreno '+slot+' actualizado sin cambiar los registros existentes.');
 }
 /* Ejercicios aportados por el usuario: disponibles desde el selector y en el historial. */
 const fitPersonalOldOptions=fitDetailedOptions;
