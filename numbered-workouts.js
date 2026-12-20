@@ -59,6 +59,32 @@ function fitRecentSequence(first=fitSequenceWeekStart()){
  types=types.filter(t=>Object.hasOwn(FIT_SEQUENCE_TYPES,t)||t==='descanso').slice(0,7);
  // Maintain familiar training types and frequency, avoid an unsupported automatic load increase.
  while(types.length<7)types.push('descanso');
+ // Keep the weekly training load, but spread repeated muscle groups apart when possible.
+ const queue=types.slice(),arranged=[],slotsByGroup=new Map();
+ const typeGroups=t=>t==='torso'?['pecho','espalda','hombros']:
+  t==='piernas'?['cuadriceps','isquios','gluteos']:
+  t==='cuerpo'||t==='funcional'?['pecho','espalda','cuadriceps','isquios']:[];
+ for(let i=0;i<7;i++){
+  const refDate=isoAdd(first,i);
+  const score=t=>{
+   const groups=typeGroups(t);
+   if(!groups.length)return 0;
+   const recent=fitRecoveryFor(t,history,refDate).alert?15:0;
+   return recent+groups.reduce((penalty,g)=>{
+    const earlier=slotsByGroup.get(g);
+    return penalty+(earlier!==undefined&&i-earlier<2?20:0);
+   },0);
+  };
+  let best=0,bestScore=Number.POSITIVE_INFINITY;
+  queue.forEach((t,index)=>{
+   const penalty=score(t)+index*.1;
+   if(penalty<bestScore){bestScore=penalty;best=index;}
+  });
+  const selected=queue.splice(best,1)[0];
+  arranged.push(selected);
+  typeGroups(selected).forEach(g=>slotsByGroup.set(g,i));
+ }
+ types=arranged;
  const suggestions=[];
  const lastWorkoutByMuscle=new Map();
  for(let i=0;i<7;i++){
