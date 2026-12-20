@@ -49,7 +49,7 @@ function fitRecentSequence(first=fitSequenceWeekStart()){
  const history=fitCompletedBefore(first);
  const prevStart=isoAdd(first,-7);
  const lastWeek=history.filter(w=>w.date>=prevStart);
- const source=lastWeek.length?lastWeek:history.slice(0,14).reverse();
+ const source=lastWeek.length?lastWeek.slice().sort((a,b)=>a.date.localeCompare(b.date)):history.slice(0,14).reverse();
  let types=source.map(w=>fitSequenceSessionType(w));
  if(!types.length){
   types=Array.isArray(p().sequenceTypes)?p().sequenceTypes.slice():
