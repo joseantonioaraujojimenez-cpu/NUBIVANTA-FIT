@@ -149,10 +149,22 @@ function fitSequencePreview(){
   '</div><button class="btn secondary tiny" onclick="fitSequenceEditSlot('+s.number+',\''+first+'\')">Editar</button></div>').join('');
  modal('Propuesta para la siguiente semana',
   '<p class="muted small">Entrenos 1 a 7 · desde '+dateFmt(first)+'. Basado en '+lastWeek.length+
-  ' actividades de la semana anterior. No se repiten días fijos ni se aumenta automáticamente la carga.</p>'+
+  ' actividades de la semana anterior. Se reutilizan ejercicios, series, repeticiones y descansos anteriores cuando existen. No se repiten días fijos ni se incrementa automáticamente la carga.</p>'+
   rows+'<div class="actions"><button class="btn" onclick="fitSequenceApply(\''+first+'\')">Crear sesiones que faltan</button>'+
   '<button class="btn secondary" onclick="closeModal()">Cancelar</button></div>'+
   '<p class="muted small">Respeta los registros y planes ya iniciados. Las molestias y restricciones del perfil tienen prioridad.</p>');
+}
+
+function fitReusePreviousExercises(previous,type,place){
+ if(!previous||!FIT_STRENGTH_TYPES.has(type))return null;
+ const old=(previous.exercises||[]).filter(e=>e&&e.name).slice(0,12);
+ if(!old.length)return null;
+ return old.map(e=>({
+  ...e,id:uid(),actual:[],
+  sets:Math.max(1,Math.min(8,Number(e.sets)||3)),
+  reps:Math.max(1,Math.min(100,Number(e.reps)||10)),
+  rest:Math.max(15,Math.min(360,Number(e.rest)||75))
+ }));
 }
 function fitSequenceApply(first=fitSequenceWeekStart()){
  if(!fitValidISODate(first))return;
@@ -166,6 +178,8 @@ function fitSequenceApply(first=fitSequenceWeekStart()){
   const date=isoAdd(first,s.number-1); // Internal reference, not a required workout date.
   const w=planSession(date,s.type,s.minutes,s.place);
   if(!w||w.type==='revision')continue;
+  const repeated=fitReusePreviousExercises(s.example,s.type,s.place);
+  if(repeated)w.exercises=repeated;
   w.sequenceNumber=s.number;w.sequenceWeek=first;w.sequenceSuggested=true;
   w.sequenceNote=s.note;w.automatic=true;
   if(s.restWarning)w.sequenceRecoveryWarning=true;
@@ -201,6 +215,8 @@ function fitSequenceSaveSlot(ev,slot,first){
  if(type!=='descanso'){
   const date=isoAdd(first,slot-1),w=planSession(date,type,minutes,place);
   if(Fit.restricted(p())){state.plans=old;return toast('Revisa las restricciones del perfil antes de crear sesiones.')}
+  const repeated=fitReusePreviousExercises(fitRecentSequence(first).suggestions[slot-1].example,type,place);
+  if(repeated)w.exercises=repeated;
   w.sequenceNumber=slot;w.sequenceWeek=first;w.automatic=false;
   const desired=fitParseCustomExercises(f.get('exercises')||'');
   if(desired.length)w.exercises=desired.map(e=>({...e,muscleGroup:fitMuscleGroupForExercise(e)}));
