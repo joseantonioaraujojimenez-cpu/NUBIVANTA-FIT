@@ -16,12 +16,19 @@ function fitGuidedHistoryPhoto(ex,record){
  return '<img src="'+machine.photo+'" alt="Máquina utilizada en esta sesión" style="width:76px;height:60px;object-fit:contain;float:right;border-radius:8px;margin-left:8px">';
 }
 function fitGuidedPicture(e){
- const key=typeof fitExercisePhotoKey==='function'?fitExercisePhotoKey(e):'key:'+e.key;
- const machine=typeof fitSelectedMachine==='function'?fitSelectedMachine(e):null;
- const photo=machine?.photo||p().fitExercisePhotos?.[key],ref=typeof FIT_VERIFIED_FITNESS_PHOTOS!=='undefined'?FIT_VERIFIED_FITNESS_PHOTOS[e.key]:null;
- const url=photo||ref?.image;
- return url?'<img class="fg-photo" alt="'+esc(e.name)+'" src="'+url+'">':
- '<div class="fg-empty">🏋️<div>Sube una foto de esta máquina para reconocerla la próxima vez.</div></div>';
+ const info=fitExercisePhotoInfo(e);
+ const search=fitReferenceImageSearch(e);
+ const source=info?'<'+'div class="fg-muted" style="margin-top:5px">'+esc(info.label)+'</div>':'';
+ const picture=info?
+  '<img class="fg-photo" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="'+esc(e.name)+' · '+esc(info.label)+'" src="'+info.image+'" '+
+  'onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'">'+
+  '<div class="fg-empty" style="display:none">Imagen no disponible. Puedes abrir la búsqueda de fotos.</div>':
+  '<div class="fg-empty">🏋️<div>No hay una foto verificada para este ejercicio. Puedes buscar una de referencia o añadir la tuya.</div></div>';
+ return picture+source+
+  '<div class="fg-buttons" style="margin-top:7px">'+
+  '<a href="'+search+'" target="_blank" rel="noopener noreferrer" class="btn secondary tiny" style="text-decoration:none">Buscar foto del ejercicio</a>'+
+  (info?.page?'<a href="'+info.page+'" target="_blank" rel="noopener noreferrer" class="btn ghost tiny" style="text-decoration:none">Fuente de la foto</a>':'')+
+  '</div>';
 }
 function fitGuidedSwitch(wid,eid){fitGuidedWid=wid;fitGuidedEid=eid;fitGuidedDraw()}
 function fitGuidedDraw(){
@@ -51,9 +58,10 @@ function fitGuidedDraw(){
   '<h2>'+esc(e.name)+'</h2><div class="fg-muted">'+esc(e.muscleGroup||'')+
   (group?' · Superserie · '+group.exerciseIds.length+' ejercicios':'')+'</div>'+
   fitGuidedPicture(e)+'<div class="fg-buttons">'+
-  '<button class="btn secondary tiny" onclick="fitGuidedChangePhoto(\''+w.id+'\',\''+e.id+'\')">📷 Añadir / cambiar foto</button>'+
+  '<button class="btn secondary tiny" onclick="fitGuidedChangePhoto(\''+w.id+'\',\''+e.id+'\')">📷 Foto propia (opcional)</button>'+
   '<button class="btn secondary tiny" onclick="fitExerciseHistory(\''+w.id+'\',\''+e.id+'\')">Historial completo</button>'+ 
-  '<button class="btn secondary tiny" onclick="fitMachineChoose(\''+w.id+'\',\''+e.id+'\')">¿Misma máquina u otra?</button></div></div></div>'+
+  '<button class="btn secondary tiny" onclick="fitMachineChoose(\''+w.id+'\',\''+e.id+'\')">¿Misma máquina u otra?</button>'+ 
+  '<a class="btn secondary tiny" style="background:#e8c7c7;color:#9c1c1c;text-decoration:none" href="'+fitExerciseDemoLink(e)+'" target="_blank" rel="noopener noreferrer">▶ Ver demostración</a></div></div></div>'+
   '<div><div class="fg-panel"><div class="between"><b>'+(finished?'Ejercicio finalizado':'Serie '+(done+1)+' de '+total)+'</b>'+
   '<span class="tag">'+done+' / '+total+'</span></div><div class="fg-bars">'+strip+'</div>'+
   (finished?completed:fields)+
