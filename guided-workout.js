@@ -5,7 +5,15 @@ function fitGuidedPlan(wid){return own(state.plans).find(w=>w.id===wid)}
 function fitGuidedPrevious(ex){
  return own(state.workouts).filter(w=>w.completed).sort((a,b)=>b.date.localeCompare(a.date))
  .flatMap(w=>(w.exercises||[]).filter(e=>e.key&&ex.key?e.key===ex.key:e.name===ex.name)
- .filter(e=>e.actual?.length).map(e=>({date:w.date,sets:e.actual}))).slice(0,3);
+ .filter(e=>e.actual?.length).map(e=>({date:w.date,sets:e.actual,machineId:e.fitMachineId||null,exercise:e}))).slice(0,3);
+}
+
+function fitGuidedHistoryPhoto(ex,record){
+ // Only show a historical machine photo when the session identifies its machine.
+ const list=p().fitExerciseMachines?.[typeof fitExercisePhotoKey==='function'?fitExercisePhotoKey(ex):'key:'+ex.key]||[];
+ const machine=record.machineId?list.find(x=>x.id===record.machineId):null;
+ if(!machine?.photo)return '';
+ return '<img src="'+machine.photo+'" alt="Máquina utilizada en esta sesión" style="width:76px;height:60px;object-fit:contain;float:right;border-radius:8px;margin-left:8px">';
 }
 function fitGuidedPicture(e){
  const key=typeof fitExercisePhotoKey==='function'?fitExercisePhotoKey(e):'key:'+e.key;
@@ -25,7 +33,7 @@ function fitGuidedDraw(){
  const history=fitGuidedPrevious(e),latest=history[0]?.sets||[],reference=latest[Math.min(done,latest.length-1)]||e.actual?.at(-1)||{};
  const group=typeof fitSuperFor==='function'?fitSuperFor(w,e.id):null;
  const strip=Array.from({length:total},(_,i)=>'<span class="fg-bar'+(i<done?' on':'')+'"></span>').join('');
- const previous=history.map(h=>'<div class="fg-hist-row"><b>'+dateFmt(h.date)+'</b><span>'+
+ const previous=history.map(h=>'<div class="fg-hist-row">'+fitGuidedHistoryPhoto(e,h)+'<b>'+dateFmt(h.date)+'</b><span>'+
    h.sets.map(x=>num(x.kg)+' kg × '+num(x.reps)).join(' · ')+'</span></div>').join('')||
    '<div class="muted small">Aún no tienes registros anteriores.</div>';
  const sets=(e.actual||[]).map((x,i)=>'<div class="fg-set"><span>Serie '+(i+1)+' · '+num(x.kg)+' kg × '+num(x.reps)+
@@ -77,7 +85,7 @@ function fitGuidedRegister(wid,eid){
  const kg=Number(document.getElementById('fgKg')?.value),rep=Number(document.getElementById('fgReps')?.value),val=document.getElementById('fgRpe')?.value,
  rpe=val===''?0:Number(val);
  if(!Number.isFinite(kg)||kg<0||kg>2000||!Number.isInteger(rep)||rep<1||rep>1000||
-    (rpe&&(!Number.isFinite(rpe)||rpe<1||rpe>10)))return toast('Revisa el peso, las repeticiones y el RPE.');
+    (val!==''&&(!Number.isFinite(rpe)||rpe<1||rpe>10)))return toast('Revisa el peso, las repeticiones y el RPE.');
  const originalKg=document.getElementById('kg_'+eid),originalRep=document.getElementById('rep_'+eid),originalRpe=document.getElementById('rpe_'+eid);
  if(!originalKg||!originalRep||!originalRpe)return toast('Campos de registro no encontrados.');
  originalKg.value=kg;originalRep.value=rep;originalRpe.value=rpe||'';
