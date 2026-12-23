@@ -91,6 +91,8 @@ function fitGuidedRegister(wid,eid){
  const originalKg=document.getElementById('kg_'+eid),originalRep=document.getElementById('rep_'+eid),originalRpe=document.getElementById('rpe_'+eid);
  if(!originalKg||!originalRep||!originalRpe)return toast('Campos de registro no encontrados.');
  originalKg.value=kg;originalRep.value=rep;originalRpe.value=rpe||'';
+ const chosen=typeof fitSelectedMachine==='function'?fitSelectedMachine(e):null;
+ if(chosen&&!e.fitMachineId)e.fitMachineId=chosen.id;
  const before=e.actual.length;logSet(wid,eid);
  if(e.actual.length!==before+1)return;
  delete e.fitFinished;save();
@@ -104,21 +106,21 @@ function fitGuidedRegister(wid,eid){
  fitGuidedDraw();
 }
 function fitGuidedAdd(wid,eid){
- const e=fitGuidedPlan(wid)?.exercises.find(e=>e.id===eid);if(!e||e.sets>=20)return toast('Máximo de 20 series.');
+ const w=fitGuidedPlan(wid),e=w?.exercises.find(e=>e.id===eid);if(!e||w.completed||e.sets>=20)return toast('Máximo de 20 series.');
  const old=e.sets;e.sets++;delete e.fitFinished;if(!save()){e.sets=old;return}fitGuidedDraw();
 }
 function fitGuidedReduce(wid,eid){
- const e=fitGuidedPlan(wid)?.exercises.find(e=>e.id===eid);if(!e)return;
+ const w=fitGuidedPlan(wid),e=w?.exercises.find(e=>e.id===eid);if(!e||w.completed)return;
  if(e.sets<=Math.max(1,e.actual.length))return toast('No puedes reducir por debajo de las series ya registradas.');
  const old=e.sets;e.sets--;if(!save()){e.sets=old;return}fitGuidedDraw();
 }
 function fitGuidedUndo(wid,eid){
- const e=fitGuidedPlan(wid)?.exercises.find(e=>e.id===eid);if(!e?.actual?.length||!confirm('¿Eliminar la última serie registrada?'))return;
+ const w=fitGuidedPlan(wid),e=w?.exercises.find(e=>e.id===eid);if(!e||w.completed||!e.actual?.length||!confirm('¿Eliminar la última serie registrada?'))return;
  const last=e.actual.pop(),finished=e.fitFinished;delete e.fitFinished;
  if(!save()){e.actual.push(last);e.fitFinished=finished;return}fitGuidedDraw();
 }
 function fitGuidedFinish(wid,eid){
- const e=fitGuidedPlan(wid)?.exercises.find(e=>e.id===eid);if(!e)return;
+ const w=fitGuidedPlan(wid),e=w?.exercises.find(e=>e.id===eid);if(!e||w.completed)return;
  if(!e.fitFinished&&!e.actual.length&&!confirm('¿Finalizar el ejercicio sin series registradas?'))return;
  const old=e.fitFinished;e.fitFinished=!old;if(!save()){e.fitFinished=old;return}fitGuidedDraw();
 }
@@ -135,7 +137,7 @@ function fitGuidedSaveEdit(ev,wid,eid,i){
  ev.preventDefault();const e=fitGuidedPlan(wid)?.exercises.find(x=>x.id===eid),z=e?.actual[i];
  if(!z)return;const f=new FormData(ev.target),kg=Number(f.get('kg')),reps=Number(f.get('reps')),rpe=f.get('rpe')===''?0:Number(f.get('rpe'));
  if(!Number.isFinite(kg)||kg<0||kg>2000||!Number.isInteger(reps)||reps<1||reps>1000||
- (rpe&&(!Number.isFinite(rpe)||rpe<1||rpe>10)))return toast('Revisa los valores.');
+ (val!==''&&(!Number.isFinite(rpe)||rpe<1||rpe>10)))return toast('Revisa los valores.');
  const before={...z};Object.assign(z,{kg,reps,rpe});
  if(!save()){Object.assign(z,before);return}
  openWorkout(wid);fitGuidedSwitch(wid,eid);toast('Serie corregida');
@@ -148,4 +150,25 @@ openWorkout=function(wid){
  const root=document.createElement('div');root.id='fitGuidedRoot';root.className='fit-guided';
  blocks.before(root);blocks.style.display='none';
  fitGuidedSwitch(wid,fitGuidedWid===wid&&w.exercises.some(e=>e.id===fitGuidedEid)?fitGuidedEid:w.exercises[0].id);
+};
+
+
+/* Historial completo con la foto que quedó asociada a cada sesión. */
+fitExerciseHistory=function(wid,eid){
+ const w=fitGuidedPlan(wid),ex=w?.exercises.find(e=>e.id===eid);if(!ex)return;
+ const rows=own(state.workouts).filter(x=>x.completed)
+ .sort((a,b)=>b.date.localeCompare(a.date))
+ .flatMap(session=>(session.exercises||[]).filter(e=>fitExerciseHistoryMatches(ex,e)&&e.actual?.length)
+  .map(e=>({date:session.date,session:session.title||session.type,exercise:e,machineId:e.fitMachineId})));
+ const content=rows.length?rows.slice(0,50).map(row=>
+  '<div class="card" style="padding:12px"><div class="between"><b>'+dateFmt(row.date)+'</b>'+
+  '<span class="muted small">'+esc(row.session||'')+'</span></div>'+
+  fitGuidedHistoryPhoto(ex,row)+
+  '<div class="small">'+row.exercise.actual.map((z,i)=>'Serie '+(i+1)+': '+num(z.kg)+' kg × '+num(z.reps)+
+   (z.rpe?' · RPE '+num(z.rpe):'')).join(' · ')+'</div>'+
+  (!row.machineId?'<div class="muted small">Máquina sin identificar en este registro antiguo.</div>':'')+
+  '</div>').join(''):'<p class="muted">Todavía no tienes sesiones registradas de este ejercicio.</p>';
+ modal('Historial · '+esc(ex.name),'<p class="muted small">'+rows.length+
+ ' sesiones registradas. La fotografía es la de la máquina seleccionada en aquella sesión, cuando está identificada.</p>'+
+ content+'<button class="btn secondary" onclick="openWorkout(\''+wid+'\')">Volver a entrenar</button>');
 };
