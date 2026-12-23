@@ -17,7 +17,8 @@ function fitGuidedHistoryPhoto(ex,record){
 }
 function fitGuidedPicture(e){
  const key=typeof fitExercisePhotoKey==='function'?fitExercisePhotoKey(e):'key:'+e.key;
- const photo=p().fitExercisePhotos?.[key],ref=typeof FIT_VERIFIED_FITNESS_PHOTOS!=='undefined'?FIT_VERIFIED_FITNESS_PHOTOS[e.key]:null;
+ const machine=typeof fitSelectedMachine==='function'?fitSelectedMachine(e):null;
+ const photo=machine?.photo||p().fitExercisePhotos?.[key],ref=typeof FIT_VERIFIED_FITNESS_PHOTOS!=='undefined'?FIT_VERIFIED_FITNESS_PHOTOS[e.key]:null;
  const url=photo||ref?.image;
  return url?'<img class="fg-photo" alt="'+esc(e.name)+'" src="'+url+'">':
  '<div class="fg-empty">🏋️<div>Sube una foto de esta máquina para reconocerla la próxima vez.</div></div>';
@@ -51,7 +52,8 @@ function fitGuidedDraw(){
   (group?' · Superserie · '+group.exerciseIds.length+' ejercicios':'')+'</div>'+
   fitGuidedPicture(e)+'<div class="fg-buttons">'+
   '<button class="btn secondary tiny" onclick="fitGuidedChangePhoto(\''+w.id+'\',\''+e.id+'\')">📷 Añadir / cambiar foto</button>'+
-  '<button class="btn secondary tiny" onclick="fitExerciseHistory(\''+w.id+'\',\''+e.id+'\')">Historial completo</button></div></div></div>'+
+  '<button class="btn secondary tiny" onclick="fitExerciseHistory(\''+w.id+'\',\''+e.id+'\')">Historial completo</button>'+ 
+  '<button class="btn secondary tiny" onclick="fitMachineChoose(\''+w.id+'\',\''+e.id+'\')">¿Misma máquina u otra?</button></div></div></div>'+
   '<div><div class="fg-panel"><div class="between"><b>'+(finished?'Ejercicio finalizado':'Serie '+(done+1)+' de '+total)+'</b>'+
   '<span class="tag">'+done+' / '+total+'</span></div><div class="fg-bars">'+strip+'</div>'+
   (finished?completed:fields)+
