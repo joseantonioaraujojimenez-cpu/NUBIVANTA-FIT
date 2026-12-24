@@ -151,6 +151,19 @@ fitGuidedDraw=function(){
  fitRestUpdateDisplay();
  const w=fitRestWorkout(fitGuidedWid),ex=w?.exercises.find(e=>e.id===fitGuidedEid);
  if(!ex)return;
+ const preview=root.querySelector('.fg-history');
+ if(preview){
+  const previous=typeof fitGuidedPrevious==='function'?fitGuidedPrevious(ex):[];
+  const previousRest=previous.slice(0,2).map(h=>{
+   const recorded=h.sets.filter(z=>z.restAfterSec!==undefined);
+   return recorded.length?'<div class="small" style="border-top:1px solid #d5e6e2;padding:6px 0">'+
+    'Descansos '+dateFmt(h.date)+': '+recorded.map(z=>fitRestFormat(z.restAfterSec)).join(' · ')+'</div>':'';
+  }).join('');
+  if(previousRest){
+   const extra=document.createElement('div');extra.innerHTML=previousRest;
+   preview.appendChild(extra);
+  }
+ }
  const sets=panel.querySelectorAll('.fg-set');
  (ex.actual||[]).forEach((z,i)=>{
   if(!sets[i])return;
