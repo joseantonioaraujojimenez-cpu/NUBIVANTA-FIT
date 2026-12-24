@@ -87,10 +87,11 @@ stopTimer=function(){
 function fitRestFinishNow(){
  const w=fitRestWorkout(p().fitActiveWorkoutId);
  if(!w)return;
- fitRestEnd(w,null,Date.now(),'reanudar ejercicio');
+ fitRestEnd(w,fitGuidedEid||null,Date.now(),'reanudar ejercicio');
  // Do not call stopTimer here: it would end this period a second time.
  fitRestOriginalStop();
  fitRestUpdateDisplay();
+ if(document.getElementById('fitGuidedRoot'))fitGuidedDraw();
 }
 const fitRestOriginalFinish=finishWorkout;
 finishWorkout=function(ev,wid){
