@@ -197,7 +197,7 @@ fitExerciseHistory=function(wid,eid){
   (list.length?list.slice(0,25).map(({session,e})=>
    '<div class="small" style="border-top:1px solid #e5eeee;padding:7px 0">'+dateFmt(session.date)+
    (e.actual||[]).map((z,i)=>'<div>Serie '+(i+1)+': '+num(z.kg)+' kg × '+num(z.reps)+
-    (z.restAfterSec!==undefined?' · Descanso posterior '+fitRestFormat(z.restAfterSec):'')+
+    (z.restAfterSec!==undefined?' · Descanso '+(z.restKind==='entre ejercicios'?'entre ejercicios':'entre series')+': '+fitRestFormat(z.restAfterSec):'')+
     (z.restBeforeSec!==undefined&&z.restAfterSec===undefined?' · Descanso anterior '+fitRestFormat(z.restBeforeSec):'')+
     '</div>').join('')+
    '</div>').join(''):'<p class="muted small">Aún no tienes descansos registrados en el histórico.</p>')+
