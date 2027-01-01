@@ -137,3 +137,68 @@ button:disabled{opacity:.42;cursor:not-allowed}
 @media(min-width:700px){.ito-hero{min-height:370px;padding:32px}.ito-hero-content{margin:27px 0}.ito-runner{height:185px;width:185px}.ito-hero p{max-width:340px;font-size:15px}.ito-glass{padding:16px}}
 @media(max-width:390px){.ito-hero{padding:18px 14px;min-height:376px}.ito-hero h1{font-size:29px}.ito-runner{width:92px;height:92px;border-radius:20px}.ito-hero-content{margin:26px 0 28px}.ito-hero-actions .btn{font-size:12px;padding:9px 10px}.ito-glass{padding:11px 8px}.ito-glass strong{font-size:20px}.ito-glass span{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.ito-runner{transform:none}}
+
+/* ItoVital · portada con fotografía original completa, sin recortes */
+.ito-photo-hero{
+ --ito-photo-ink:#f3fffd;
+ color:var(--ito-photo-ink);
+ overflow:hidden;
+ position:relative;
+ isolation:isolate;
+ margin:-16px -1px 24px;
+ border:1px solid #8bc7c31c;
+ border-radius:20px;
+ background:linear-gradient(145deg,#102e3d 0%,#12485c 56%,#167f83 100%);
+ box-shadow:0 12px 38px #123e4b26
+}
+.ito-photo-hero::before{
+ content:"";position:absolute;inset:-25% -10%;z-index:-1;
+ background:radial-gradient(circle at 5% 0%,#90f3ed55,transparent 33%),
+ radial-gradient(circle at 100% 95%,#a7fee126,transparent 44%);pointer-events:none
+}
+.ito-photo-layout{display:grid;grid-template-columns:1fr;min-width:0}
+.ito-photo-stage{position:relative;overflow:hidden;width:100%;min-width:0;background:#12658d}
+.ito-photo-img{display:block;width:100%;height:auto;object-fit:contain;object-position:center;aspect-ratio:680/906;background:#1582b3}
+.ito-photo-glass-title{
+ position:absolute;z-index:2;top:16px;left:16px;right:16px;
+ display:flex;flex-direction:column;align-items:flex-start;gap:7px;
+ max-width:295px;padding:13px 15px;
+ background:linear-gradient(110deg,#082b45b8,#052e4c54);
+ border:1px solid #d5faff72;border-radius:14px;
+ box-shadow:inset 0 1px #ffffff38,0 6px 23px #07273c2a;
+ -webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px)
+}
+.ito-photo-glass-title span{font-size:10px;font-weight:770;letter-spacing:1.15px;color:#c3f6eb}
+.ito-photo-glass-title strong{font-size:clamp(23px,6.6vw,35px);font-weight:820;line-height:1.07;letter-spacing:-.9px;color:#fff}
+.ito-photo-content{display:flex;flex-direction:column;gap:0;justify-content:center;min-width:0;padding:24px 20px 20px}
+.ito-photo-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ito-photo-hero .ito-date{white-space:nowrap;min-width:0}
+.ito-photo-content h2{font-size:clamp(27px,6vw,38px);letter-spacing:-1.1px;line-height:1.1;margin:24px 0 8px;font-weight:800;color:#fff}
+.ito-photo-content h2 em{font-style:normal;color:#a6f2d9}
+.ito-photo-content p{font-size:14px;line-height:1.55;color:#d4eeee;margin:10px 0 21px;max-width:330px}
+.ito-photo-hero .ito-hero-actions{margin-bottom:20px}
+.ito-photo-hero .ito-hero-actions .btn{min-height:44px}
+.ito-photo-hero .ito-glass-row{margin-top:0;gap:8px}
+.ito-photo-hero .ito-glass{padding:14px 10px;background:linear-gradient(140deg,#ffffff32,#ffffff0b);border:1px solid #ffffff43}
+.ito-photo-hero .ito-glass span{font-size:10px}
+.ito-photo-hero .ito-glass strong{font-size:23px}
+.ito-photo-hero .ito-glass .ito-glass-small{font-size:12px}
+@media(min-width:660px){
+ .ito-photo-layout{grid-template-columns:minmax(0,0.93fr) minmax(0,1.07fr);align-items:stretch}
+ .ito-photo-stage{align-self:stretch}
+ .ito-photo-img{width:100%;height:100%;max-height:640px;object-fit:contain}
+ .ito-photo-content{padding:32px 26px;justify-content:center}
+ .ito-photo-glass-title{top:18px;left:18px;right:18px;padding:14px;max-width:none}
+ .ito-photo-glass-title strong{font-size:27px}
+ .ito-photo-content h2{font-size:35px}
+ .ito-photo-hero .ito-glass-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ito-photo-hero .ito-glass:last-child{grid-column:span 2}
+}
+@media(max-width:390px){
+ .ito-photo-hero{margin-inline:0;border-radius:16px}
+ .ito-photo-glass-title{top:12px;left:12px;right:12px;max-width:255px;padding:12px}
+ .ito-photo-glass-title strong{font-size:25px}
+ .ito-photo-content{padding:20px 14px}
+ .ito-photo-hero .ito-hero-actions .btn{flex:1}
+ .ito-photo-hero .ito-glass{padding:11px 8px}
+}
