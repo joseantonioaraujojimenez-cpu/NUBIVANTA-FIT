@@ -1,0 +1,109 @@
+/* Nubivanta Fit / diseño 2027: capa visual, sin cambiar datos ni lógica. */
+:root{color-scheme:light;--bg:#f4f6f7;--ink:#172630;--muted:#60717b;--card:#fff;--primary:#087f71;--accent:#24c2a5;--line:#e4e9eb;--soft:#eaf6f3;--warn:#94601a}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.47;letter-spacing:-.13px}
+button,input,textarea,select{font-family:inherit}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .17s ease,transform .15s ease,box-shadow .17s ease}
+button:active:not(:disabled){transform:scale(.975)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #21b99f;outline-offset:3px}
+.top{background:linear-gradient(140deg,#142c36 0%,#102631 55%,#164340 100%);border-radius:0 0 25px 25px;padding-bottom:32px}
+.top .brand{font-size:21px;letter-spacing:-.7px;font-weight:770}
+.top .brand span{color:#7fe5cc}
+.top .sub{font-size:11px;letter-spacing:.08px;color:#c0d7d9}
+.brandlock img{border-radius:13px;border:1px solid #ffffff36;box-shadow:0 3px 14px #00000019}
+.top .headControls{gap:7px}
+.top select,.top button{border:1px solid #ffffff28;border-radius:11px;min-height:42px}
+.top button{display:inline-flex;align-items:center;justify-content:center;min-width:42px}
+.container{padding-inline:15px}
+.hero{margin-top:-17px}
+.card{border-radius:16px;border:1px solid var(--line);box-shadow:0 3px 15px #153d4b08;padding:17px;margin:12px 0}
+.hero.card{border:1px solid #e6eeed;box-shadow:0 6px 25px #0e394a12}
+.sectionTitle{font-size:19px;letter-spacing:-.48px;font-weight:760;margin:23px 1px 9px}
+.muted{color:var(--muted)}
+.stat{background:#f2f7f6;border:1px solid #e8f0ee;border-radius:12px;padding:13px}
+.stat strong{font-size:24px;letter-spacing:-.6px;font-weight:760;font-variant-numeric:tabular-nums}
+.progress{background:#dfe9e8;height:7px}
+.progress div{background:#0b9886}
+.btn{border-radius:11px;min-height:43px;padding:11px 15px;font-weight:680;letter-spacing:-.12px;background:var(--primary)}
+.btn.secondary{background:#e8f4f0;color:#086c60}
+.btn.ghost{background:#edf1f3;color:#263944}
+.btn.tiny{min-height:36px;font-size:12px;padding:8px 11px}
+.pill{border-radius:11px;min-height:42px;transition:background .15s ease}
+.pill.on{background:#e0f6ee;border-color:#24b99c}
+input:not([type="checkbox"]):not([type="radio"]),select,textarea{border-radius:11px;border-color:#d6e0e1;background:#fff;min-height:44px;font-size:16px}
+input[type="checkbox"],input[type="radio"]{accent-color:#087f71}
+label{color:#354b55;letter-spacing:-.08px}
+.tabs{background:rgba(255,255,255,.94);border-top:1px solid #e1e9e9;box-shadow:0 -4px 20px #122e3f0e;padding:6px 5px calc(7px + env(safe-area-inset-bottom));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.tabs button{max-width:118px;padding:7px 3px 4px;gap:3px;font-size:10px;font-weight:650;letter-spacing:.02px;border-radius:12px}
+.tabs button svg{width:22px;height:22px;display:block;stroke-width:1.8}
+.tabs button.active{color:var(--primary)}
+.tabs button.active svg{stroke-width:2.2}
+.tabs button:active:not(:disabled){background:#eaf5f2}
+.tabs button b{font-size:21px}
+.floating{background:#091820a8;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.sheet{max-height:min(93dvh,950px);border-radius:22px 22px 0 0;padding:20px 17px calc(25px + env(safe-area-inset-bottom));overscroll-behavior:contain;box-shadow:0 -15px 65px #081c2e2e}
+.sheet>.between:first-child{position:sticky;top:-20px;z-index:4;background:var(--card);margin:-20px -17px 14px;padding:18px 17px 12px;border-bottom:1px solid var(--line)}
+.sheet h2{font-size:20px;letter-spacing:-.5px;line-height:1.22}
+.x{min-height:39px;background:#edf2f2;font-size:13px;font-weight:650}
+.notice{border-radius:11px}
+.workoutExercise{border-color:var(--line)}
+.fit-guided .fg-hero{background:linear-gradient(155deg,#162d39,#0f2633);border:1px solid #ffffff19}
+.fit-guided .fg-hero h2{font-size:23px;letter-spacing:-.55px}
+.fit-guided .fg-photo{background:#233b46}
+.fit-guided .fg-panel{box-shadow:0 3px 16px #173a4109}
+.fit-guided .fg-fields input{font-variant-numeric:tabular-nums}
+.fit-guided .fg-primary{background:var(--primary);min-height:52px}
+.fit-guided .fg-nav button{min-height:45px}
+.fit-guided .fg-rest-active{background:#143c47}
+.fg-history{overflow-wrap:anywhere}
+button:disabled{opacity:.42;cursor:not-allowed}
+@media(min-width:700px){
+ .container{padding-inline:24px}
+ .sheet{border-radius:22px;margin:3vh auto;max-height:94vh}
+ .floating{align-items:center}
+ .sheet>.between:first-child{top:-20px}
+ .tabs{max-width:650px;border:1px solid #e2e9e9;border-radius:18px 18px 0 0}
+ .top{padding-bottom:40px}
+}
+@media(max-width:390px){
+ .card{padding:14px}
+ .container{padding-inline:12px}
+ .top select{max-width:105px}
+ .sheet{padding-left:13px;padding-right:13px}
+ .sheet>.between:first-child{margin-left:-13px;margin-right:-13px;padding-left:13px;padding-right:13px}
+ .fit-guided .fg-hero{padding:14px}
+ .fg-fields{gap:5px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+@media(prefers-color-scheme:dark){
+ :root{color-scheme:dark;--bg:#0e171c;--ink:#e8f0f0;--muted:#a3b6bc;--card:#16252b;--line:#2c4047;--soft:#1d443e;--primary:#0a8e7c}
+ body{background:var(--bg)}
+ .card,.sheet,.fit-guided .fg-panel{background:var(--card);border-color:var(--line)}
+ .hero.card{border-color:var(--line)}
+ .stat{background:#1b3437;border-color:#2a4949}
+ .btn.secondary{background:#1c4942;color:#b1f3e4}
+ .btn.ghost,.x{background:#293c44;color:#e3eeee}
+ .tabs{background:rgba(17,32,39,.96);border-color:#30434a}
+ .tabs button{color:#b4c6cb}
+ .tabs button.active{color:#70e1c4}
+ .tabs button:active:not(:disabled){background:#21453c}
+ .sheet>.between:first-child{background:var(--card)}
+ input:not([type="checkbox"]):not([type="radio"]),select,textarea{background:#20323a;color:#eaf3f3;border-color:#415860}
+ label{color:#c6d9db}
+ .pill{background:#1b2f36;border-color:#355056;color:#dce7e9}
+ .pill.on{background:#1f5147;color:#bcf4e3}
+ .notice{background:#3a3123;color:#f2d6a4;border-color:#746244}
+ .empty{color:var(--muted)}
+ .fit-guided .fg-history{background:#1d3836;border-color:#36524e}
+ .fit-guided .fg-fields input{background:#213b3d;color:#eef8f6;border-color:#42645f}
+ .fit-guided .fg-rest{background:#203b3d;border-color:#345956;color:#edf8f7}
+ .fit-guided .fg-rest-active{background:#163b49;color:white}
+ .fit-guided .fg-done{background:#1b4639;color:#b4f1d5}
+ .fit-guided .fg-bar{background:#39524f}
+ .fit-guided .fg-bar.on{background:#38cbaa}
+ .progress{background:#344f50}
+ .workoutExercise{border-color:var(--line)}
+ .tag{background:#1d4940;color:#a6e9d8}
+}
