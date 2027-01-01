@@ -1,4 +1,4 @@
-/* Nubivanta Fit / diseño 2027: capa visual, sin cambiar datos ni lógica. */
+/* ItoVital / diseño 2027: capa visual, sin cambiar datos ni lógica. */
 :root{color-scheme:light;--bg:#f4f6f7;--ink:#172630;--muted:#60717b;--card:#fff;--primary:#087f71;--accent:#24c2a5;--line:#e4e9eb;--soft:#eaf6f3;--warn:#94601a}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.47;letter-spacing:-.13px}
@@ -107,3 +107,33 @@ button:disabled{opacity:.42;cursor:not-allowed}
  .workoutExercise{border-color:var(--line)}
  .tag{background:#1d4940;color:#a6e9d8}
 }
+
+/* ItoVital / composición basada en retícula de 8 px, tipografía escalonada y luz ambiental. */
+:root{--ito-space-1:8px;--ito-space-2:16px;--ito-space-3:24px;--ito-space-4:32px;--ito-space-5:40px}
+.brandlock img{width:44px;height:44px;object-fit:contain;background:#102c3e;border:1px solid #78dbca69}
+.top .brand{font-size:23px;line-height:1.04;font-weight:800;letter-spacing:-.9px}
+.top .brand span{color:#8cf0cd}
+.top .sub{margin-top:5px}
+.ito-hero{position:relative;isolation:isolate;overflow:hidden;margin:-16px -1px 22px;min-height:388px;padding:24px 24px 20px;color:#f5fcfc;border-radius:20px;background:radial-gradient(ellipse at 86% 14%,#3fbfd170 0%,transparent 42%),linear-gradient(130deg,#0b304b 0%,#07556b 52%,#168e91 100%);box-shadow:0 10px 32px #07566a25}
+.ito-hero::before{content:"";position:absolute;inset:-25% -10%;z-index:-1;background:radial-gradient(circle at 18% 0%,#ffffff72 0,transparent 28%),radial-gradient(circle at 90% 96%,#86eecc39 0,transparent 36%);pointer-events:none}
+.ito-hero::after{content:"";position:absolute;left:40%;bottom:-160px;width:460px;height:280px;border:1px solid #d4fffa4d;transform:rotate(-25deg);border-radius:50%;box-shadow:0 0 70px #95d7ee1a;pointer-events:none}
+.ito-hero-glow{position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,#ffffff07 52%,#ffffff20 55%,transparent 70%);pointer-events:none}
+.ito-hero-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ito-eyebrow{font-size:10px;font-weight:760;letter-spacing:1.35px;color:#b5eee5}
+.ito-date{border:1px solid #c0ffff55;background:#e8ffff1b;color:white;padding:7px 10px;border-radius:10px;font-size:12px;min-height:36px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.ito-hero-content{display:flex;align-items:center;justify-content:space-between;position:relative;gap:8px;margin:24px 0}
+.ito-hero h1{font-size:clamp(29px,7vw,47px);letter-spacing:-1.55px;line-height:1.08;margin:0;font-weight:830}
+.ito-hero h1 em{font-style:normal;color:#a8ffe1}
+.ito-hero p{font-size:13px;color:#d6e8ed;line-height:1.6;max-width:235px;margin:15px 0 19px}
+.ito-runner{height:138px;width:138px;flex-shrink:0;object-fit:contain;border-radius:35px;box-shadow:0 12px 40px #06374949;transform:rotate(5deg)}
+.ito-hero-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ito-action-primary{background:#e9fff7!important;color:#085446!important;box-shadow:0 5px 16px #02384727}
+.ito-action-ghost{background:#ecffff15!important;color:#eaffff!important;border:1px solid #dcffff71}
+.ito-glass-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.ito-glass{min-width:0;padding:14px 12px;border:1px solid #e4ffff51;border-radius:13px;background:linear-gradient(145deg,#ffffff36,#ffffff0b);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 #ffffff3b,0 6px 20px #082a4717}
+.ito-glass span{display:block;color:#dbf2f1;font-size:10px;line-height:1.3}
+.ito-glass strong{display:block;font-size:24px;font-weight:760;font-variant-numeric:tabular-nums;margin-top:6px;line-height:1.12}
+.ito-glass .ito-glass-small{font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+@media(min-width:700px){.ito-hero{min-height:370px;padding:32px}.ito-hero-content{margin:27px 0}.ito-runner{height:185px;width:185px}.ito-hero p{max-width:340px;font-size:15px}.ito-glass{padding:16px}}
+@media(max-width:390px){.ito-hero{padding:18px 14px;min-height:376px}.ito-hero h1{font-size:29px}.ito-runner{width:92px;height:92px;border-radius:20px}.ito-hero-content{margin:26px 0 28px}.ito-hero-actions .btn{font-size:12px;padding:9px 10px}.ito-glass{padding:11px 8px}.ito-glass strong{font-size:20px}.ito-glass span{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.ito-runner{transform:none}}
