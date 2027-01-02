@@ -139,7 +139,7 @@ function fitNumberedPlanner(){
 const fitSequenceOldTraining=training;
 training=function(){
  const old=fitSequenceOldTraining();
- return fitNumberedPlanner()+'<details style="margin-top:8px"><summary class="muted small" style="cursor:pointer;padding:9px">Calendario y herramientas anteriores</summary>'+old+'</details>';
+ return old+fitNumberedPlanner();
 };
 function fitSequencePreview(){
  const first=isoAdd(fitSequenceWeekStart(),7),{suggestions,lastWeek}=fitRecentSequence(first);
